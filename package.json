@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "etl": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings etl/run.ts"
+    "etl": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings etl/run.ts",
+    "geo": "node --experimental-strip-types --no-warnings scripts/build-province-map.ts"
   },
   "dependencies": {
     "@visx/axis": "^4.0.0",

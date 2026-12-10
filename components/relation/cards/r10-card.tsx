@@ -1,7 +1,8 @@
 // R10 Kemakmuran antar Provinsi: GRDP per capita at current prices for 38 provinces, one year,
-// ranked. The choropleth map next to the ranking comes in Tahap 2d-2 (boundary data pending).
+// ranked: a choropleth map (where) above the ranking bars (exact order and values).
 
 import { HorizontalBarChart } from "@/components/charts/horizontal-bar-chart";
+import { ProvinceMap } from "@/components/charts/province-map";
 import { answerR10 } from "@/lib/answers";
 import { getRelation } from "@/lib/data";
 import type { GlobalFilters } from "@/lib/filters";
@@ -38,13 +39,20 @@ export function R10Card({ filters, className }: { filters: GlobalFilters; classN
       question={relation.question}
       answer={answer}
       chart={
-        <figure className="flex flex-col gap-2">
+        <figure className="flex flex-col gap-4">
           <figcaption className="text-sm font-medium">
             PDRB per kapita atas dasar harga berlaku (rupiah), {year}
             {selected && (
               <span className="font-normal text-muted-foreground"> · disorot: {selectedName}</span>
             )}
           </figcaption>
+          <ProvinceMap
+            data={bars}
+            title={`Peta PDRB per kapita per provinsi, ${year}`}
+            description={`Peta choropleth PDRB per kapita atas dasar harga berlaku 38 provinsi, ${year}, dalam 5 kelas kuantil; makin gelap makin tinggi. Satuan: rupiah per orang per tahun.`}
+            unit={"rupiah"}
+            selected={selected}
+          />
           <HorizontalBarChart
             data={bars}
             title={`PDRB per kapita per provinsi, ${year}`}

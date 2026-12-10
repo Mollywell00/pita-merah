@@ -40,6 +40,12 @@
   --color-viz-6: var(--viz-6);
   --color-viz-7: var(--viz-7);
   --color-viz-8: var(--viz-8);
+  --color-viz-seq-1: var(--viz-seq-1);
+  --color-viz-seq-2: var(--viz-seq-2);
+  --color-viz-seq-3: var(--viz-seq-3);
+  --color-viz-seq-4: var(--viz-seq-4);
+  --color-viz-seq-5: var(--viz-seq-5);
+  --color-viz-context: var(--viz-context);
   --color-status-good: var(--status-good);
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
@@ -101,6 +107,14 @@
   --viz-6: #008a17;
   --viz-7: #6a4ce2;
   --viz-8: #ec4647;
+  /* Sequential (one hue, low -> high), validated with validate_palette.js --ordinal on #ffffff */
+  --viz-seq-1: #84b9f3;
+  --viz-seq-2: #519ced;
+  --viz-seq-3: #2370cd;
+  --viz-seq-4: #1757ac;
+  --viz-seq-5: #0e3d7e;
+  /* Map context (neighbor countries): quieter than any data fill */
+  --viz-context: #efefef;
   --status-good: #0aac23;
   --status-warning: #fbb315;
   --status-serious: #f18a59;
@@ -145,6 +159,13 @@
   --viz-6: #0aac23;
   --viz-7: #9887ef;
   --viz-8: #eb6263;
+  /* Sequential (low -> high), dark steps validated on #191919 */
+  --viz-seq-1: #1757ac;
+  --viz-seq-2: #2370cd;
+  --viz-seq-3: #338ced;
+  --viz-seq-4: #6aabf1;
+  --viz-seq-5: #b6d5f8;
+  --viz-context: #262626;
 
   --brand: #ef4d5f;
 }
@@ -175,7 +196,26 @@
   opacity: 0.6;
 }
 
+/* Province map: the active province rises out of its place (ProvinceMap sets --map-lift in SVG units). */
+@keyframes map-lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--map-lift));
+  }
+}
+.map-lift {
+  animation: map-lift 160ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* No movement: the thicker outline alone marks the active province. */
+  .map-lift {
+    animation: none;
+    transform: none;
+  }
+
   *,
   *::before,
   *::after {

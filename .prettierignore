@@ -9,6 +9,7 @@ package-lock.json
 
 # Generated data and BPS fixtures keep their own layout
 data/
+public/geo/
 tests/fixtures/
 
 # Owner-written documents

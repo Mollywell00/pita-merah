@@ -47,6 +47,15 @@ export function filterQuery(current: string): string {
   return query ? `?${query}` : "";
 }
 
+/** Link to a theme page (and a card on it), with the province and year as filters. */
+export function themeHref(slug: string, region: string | null, year: string | null, hash?: string): string {
+  const params = new URLSearchParams();
+  if (region && region !== NATIONAL_CODE) params.set(FILTER_PARAMS.region, region);
+  if (year) params.set(FILTER_PARAMS.year, year);
+  const query = params.toString();
+  return `/tema/${slug}${query ? `?${query}` : ""}${hash ? `#${hash}` : ""}`;
+}
+
 const PROVINCE_PATH = /^\/provinsi\/(\d{4})$/;
 
 /** Province page paths: /provinsi/3200. */

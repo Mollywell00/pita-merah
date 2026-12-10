@@ -1,8 +1,11 @@
-// Tahap 4a: the indicator catalog behind /kalender and /metodologi.
+// Tahap 4: the indicator catalog behind /kalender and /metodologi (4a), and the dashboard story (4b).
 
 import { describe, expect, it } from "vitest";
+import { NATIONAL_CODE } from "@/etl/config/regions";
 import { RELATIONS } from "@/etl/relations/registry";
-import { getIndicatorCatalog, getMeta } from "@/lib/data";
+import { buildStory, educationExtremes, stepRelations } from "@/lib/dashboard-story";
+import { getIndicatorCatalog, getMeta, getRelation } from "@/lib/data";
+import { themeHref } from "@/lib/filters";
 import { type CatalogInput, buildCatalog, cadenceOf, relationLabels } from "@/lib/indicator-catalog";
 
 describe("cadenceOf", () => {
@@ -87,5 +90,76 @@ describe("getIndicatorCatalog (real data)", () => {
     expect(cadence("cpi")).toBe("Bulanan");
     expect(cadence("avg_wage")).toBe("Februari dan Agustus");
     expect(cadence("grdp")).toBe("Tahunan");
+  });
+});
+
+describe("dashboard story (Tahap 4b)", () => {
+  const facts = (region: string, year: string | null) =>
+    new Map(
+      buildStory(getRelation, region, year).flatMap((step) => step.facts.map((fact) => [fact.id, fact])),
+    );
+
+  it("has 5 steps from school to kitchen, with the planned relations", () => {
+    const steps = buildStory(getRelation, NATIONAL_CODE, null);
+    expect(steps.map((step) => step.title)).toEqual(["Sekolah", "Kerja", "Upah", "Harga", "Dapur"]);
+    expect(steps.map(stepRelations)).toEqual([["r01", "r12"], ["r03", "r02"], ["r04"], ["r07"], ["r05"]]);
+  });
+
+  it("every fact has a period, unit label, and source on the national view", () => {
+    for (const fact of facts(NATIONAL_CODE, null).values()) {
+      expect(fact.period, fact.id).not.toBeNull();
+      expect(fact.value, fact.id).not.toBeNull();
+      expect(fact.unitLabel, fact.id).not.toBe("");
+      expect(fact.indicators.length, fact.id).toBeGreaterThan(0);
+      expect(fact.national, fact.id).toBeNull();
+    }
+  });
+
+  it("a province shows its own value next to Indonesia; national-only facts stay national", () => {
+    const province = facts("3200", null);
+    const national = facts(NATIONAL_CODE, null);
+    const wage = province.get("r04-wage")!;
+    expect(wage.value).not.toBe(national.get("r04-wage")!.value);
+    expect(wage.national).toBe(national.get("r04-wage")!.value);
+    expect(province.get("r07-rice_price")).toEqual(national.get("r07-rice_price"));
+    expect(province.get("r12-wage-high")!.scope).toBe("national");
+  });
+
+  it("names the highest and lowest education group from the data", () => {
+    const relation = getRelation("r12");
+    const [high, low] = educationExtremes(relation, { key: "wage", unit: "rupiah", decimals: 0 }, null, {
+      high: "Tinggi",
+      low: "Rendah",
+      unitLabel: "rupiah",
+      indicators: [],
+    });
+    const values = relation.rows
+      .filter((row) => row.period === high.period && row.breakdown?.education !== "average")
+      .map((row) => row.values.wage)
+      .filter((value): value is number => value !== null);
+    expect(high.value).toBe(Math.max(...values));
+    expect(low.value).toBe(Math.min(...values));
+    expect(high.group).not.toBe(low.group);
+  });
+
+  it("a year without data gives null period and value, never 0", () => {
+    const rice = facts(NATIONAL_CODE, "2015").get("r07-rice_price")!;
+    expect(rice.period).toBeNull();
+    expect(rice.value).toBeNull();
+    expect(rice.periods.length).toBeGreaterThan(0);
+  });
+
+  it("a province without data keeps the national value for reference", () => {
+    const schooling = facts("9600", "2022").get("r01-schooling")!;
+    expect(schooling.period).toBe("2022");
+    expect(schooling.value).toBeNull();
+    expect(schooling.national).not.toBeNull();
+  });
+
+  it("theme links carry the province and year", () => {
+    expect(themeHref("daya-beli", "3200", "2025", "r04")).toBe(
+      "/tema/daya-beli?provinsi=3200&periode=2025#r04",
+    );
+    expect(themeHref("daya-beli", NATIONAL_CODE, null)).toBe("/tema/daya-beli");
   });
 });

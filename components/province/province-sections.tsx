@@ -11,7 +11,7 @@ import { NATIONAL_CODE, PROVINCES } from "@/etl/config/regions";
 import type { RelationId } from "@/etl/lib/types";
 import { findRelation } from "@/etl/relations/registry";
 import { getRelation } from "@/lib/data";
-import { FILTER_PARAMS, type SearchParams, paramReader, readFilters } from "@/lib/filters";
+import { type SearchParams, paramReader, readFilters, themeHref } from "@/lib/filters";
 import { EMPTY_VALUE_LABEL, formatMeasure, formatPeriod } from "@/lib/format";
 import {
   type HeadlineMeasure,
@@ -28,15 +28,6 @@ import { sourcesOf } from "../relation/cards/shared";
 /** One province: the emphasis color. Two provinces: the first two categorical colors (A, B). */
 function highlightColors(count: number): StripHighlight["color"][] {
   return count === 1 ? ["var(--viz-accent)"] : ["var(--viz-1)", "var(--viz-2)"];
-}
-
-/** Link to the full card on the theme page, with the province (and year) as filters. */
-function themeHref(slug: string, region: string | null, year: string | null, hash?: string): string {
-  const params = new URLSearchParams();
-  if (region && region !== NATIONAL_CODE) params.set(FILTER_PARAMS.region, region);
-  if (year) params.set(FILTER_PARAMS.year, year);
-  const query = params.toString();
-  return `/tema/${slug}${query ? `?${query}` : ""}${hash ? `#${hash}` : ""}`;
 }
 
 type SectionsProps = {

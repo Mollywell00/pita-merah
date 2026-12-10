@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
-// Tahap 4a: /metodologi and /kalender.
+// Tahap 4: /metodologi and /kalender (4a), /dashboard (4b).
 
 const NAVIGATION = { timeout: 15_000 };
 
@@ -54,5 +54,66 @@ test.describe("release calendar", () => {
     await page.goto("/dashboard");
     await page.getByRole("link", { name: "Kalender rilis" }).first().click();
     await expect(page).toHaveURL(/\/kalender$/, NAVIGATION);
+  });
+});
+
+// After a client navigation, the previous page stays in the DOM, hidden (Cache Components).
+const step = (page: Page, id: string) => page.locator(`[data-story-step="${id}"]:visible`).last();
+
+test.describe("dashboard story", () => {
+  test("shows 5 steps with numbers, periods, and sources", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dari sekolah sampai dapur");
+    await expect(page.locator("[data-story-step]")).toHaveCount(5);
+    await expect(page.locator("[data-story-step] h2")).toHaveText([
+      /Sekolah$/,
+      /Kerja$/,
+      /Upah$/,
+      /Harga$/,
+      /Dapur$/,
+    ]);
+    for (const id of ["sekolah", "kerja", "upah", "harga", "dapur"]) {
+      await expect(step(page, id)).toContainText("Sumber: BPS");
+    }
+    await expect(page.locator('[data-story-fact="r04-wage"]')).toContainText(/Indonesia · \w{3} \d{4}/);
+  });
+
+  test("follows the province filter and shows Indonesia for reference", async ({ page }) => {
+    await page.goto("/dashboard?provinsi=3200");
+    const wage = page.locator('[data-story-fact="r04-wage"]:visible').last();
+    await expect(wage).toContainText("Jawa Barat ·");
+    await expect(wage).toContainText("Indonesia: Rp");
+    await expect(page.locator('[data-story-fact="r12-wage-high"]:visible').last()).toContainText(
+      "Data nasional",
+    );
+    await expect(page.getByRole("link", { name: "Profil Jawa Barat" })).toHaveAttribute(
+      "href",
+      "/provinsi/3200",
+    );
+    await expect(page.getByRole("link", { name: "Bandingkan Jawa Barat" })).toHaveAttribute(
+      "href",
+      "/bandingkan?a=3200",
+    );
+  });
+
+  test("a year without data says which years exist", async ({ page }) => {
+    await page.goto("/dashboard?periode=2015");
+    await expect(page.locator('[data-story-fact="r07-rice_price"]:visible').last()).toContainText(
+      "Data untuk 2015 tidak tersedia.",
+    );
+  });
+
+  test("a step links to its card with the filters", async ({ page }) => {
+    await page.goto("/dashboard?provinsi=3200&periode=2025");
+    const link = step(page, "upah").getByRole("link", { name: /Lihat grafik R4/ });
+    await expect(link).toHaveAttribute("href", "/tema/daya-beli?provinsi=3200&periode=2025#r04");
+    await link.click();
+    await expect(page).toHaveURL(/\/tema\/daya-beli\?provinsi=3200&periode=2025#r04$/, NAVIGATION);
+  });
+
+  test("theme cards open the theme page", async ({ page }) => {
+    await page.goto("/dashboard");
+    await page.locator("main").getByRole("link", { name: "Ekonomi daerah" }).click();
+    await expect(page).toHaveURL(/\/tema\/ekonomi-daerah$/, NAVIGATION);
   });
 });

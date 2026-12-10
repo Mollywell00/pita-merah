@@ -103,7 +103,7 @@ function NationalOnlyCard({
   );
 }
 
-function HeadlineCard({
+export function HeadlineCard({
   id,
   codes,
   year,
@@ -202,7 +202,7 @@ function HeadlineBlock({
       </p>
       {readings.length === 1 ? (
         <div className="flex flex-col gap-0.5">
-          <p className="text-2xl font-semibold tracking-tight tabular">{format(readings[0].value)}</p>
+          <p className="text-2xl font-semibold tracking-tight">{format(readings[0].value)}</p>
           <p className="text-sm text-muted-foreground">
             {readings[0].value === null
               ? `Data ${readings[0].name} tidak tersedia untuk periode ini.`

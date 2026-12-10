@@ -1,10 +1,13 @@
-// Tahap 4: the indicator catalog behind /kalender and /metodologi (4a), the dashboard story (4b), and the landing page (4c).
+// Tahap 4: the indicator catalog behind /kalender and /metodologi (4a), the dashboard story (4b), the landing page (4c), and the design system (4d).
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NATIONAL_CODE } from "@/etl/config/regions";
 import { RELATIONS } from "@/etl/relations/registry";
 import { buildStory, educationExtremes, stepRelations, themePreviews } from "@/lib/dashboard-story";
 import { getIndicatorCatalog, getMeta, getRelation } from "@/lib/data";
+import { TOKEN_GROUPS, readBlock, tokenGroups } from "@/lib/design-tokens";
 import { themeHref } from "@/lib/filters";
 import { type CatalogInput, buildCatalog, cadenceOf, relationLabels } from "@/lib/indicator-catalog";
 import { PLACEHOLDERS, SITE_CREATOR, SOURCE_CODE_URL } from "@/lib/site";
@@ -184,5 +187,44 @@ describe("landing page (Tahap 4c)", () => {
     expect(SITE_CREATOR).toEqual({ name: null, role: null, email: null, portfolioUrl: null });
     expect(SOURCE_CODE_URL).toBeNull();
     for (const text of Object.values(PLACEHOLDERS)) expect(text).toMatch(/^\[.+\]$/);
+  });
+});
+
+describe("design tokens (Tahap 4d)", () => {
+  const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+
+  it("reads custom properties of one block, without comments", () => {
+    const sample =
+      ":root {\n  /* note: --fake: 1; */\n  --a: #fff;\n  --b-c: rgba(0, 0, 0, 0.1);\n}\n.dark { --a: #000; }";
+    expect(readBlock(sample, ":root")).toEqual({ a: "#fff", "b-c": "rgba(0, 0, 0, 0.1)" });
+    expect(readBlock(sample, ".dark")).toEqual({ a: "#000" });
+    expect(readBlock(sample, ".missing")).toEqual({});
+  });
+
+  it("finds every documented token in globals.css", () => {
+    const groups = tokenGroups(css);
+    expect(groups.map((group) => group.id)).toEqual(TOKEN_GROUPS.map((group) => group.id));
+    expect(groups.flatMap((group) => group.tokens)).toHaveLength(
+      TOKEN_GROUPS.reduce((sum, group) => sum + group.tokens.length, 0),
+    );
+  });
+
+  it("has a selected dark value for every token except status colors", () => {
+    for (const group of tokenGroups(css)) {
+      for (const token of group.tokens) {
+        if (group.id === "status") expect(token.dark, token.name).toBeNull();
+        else expect(token.dark, token.name).not.toBeNull();
+      }
+    }
+  });
+
+  it("matches the palette in PERATURAN-PROYEK.md § 7.1", () => {
+    const tokens = new Map(
+      tokenGroups(css).flatMap((group) => group.tokens.map((token) => [token.name, token])),
+    );
+    expect(tokens.get("viz-1")).toMatchObject({ light: "#257de0", dark: "#338ced" });
+    expect(tokens.get("viz-8")).toMatchObject({ light: "#ec4647", dark: "#eb6263" });
+    expect(tokens.get("viz-surface")).toMatchObject({ light: "#ffffff", dark: "#191919" });
+    expect(tokens.get("muted-foreground")).toMatchObject({ light: "#666666", dark: "#9c9c9c" });
   });
 });

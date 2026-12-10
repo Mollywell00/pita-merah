@@ -101,7 +101,7 @@ function StepCard({ step, number, region, year }: StoryProps & { step: StoryStep
   );
 }
 
-function FactTile({ fact, region, year }: StoryProps & { fact: StoryFact }) {
+export function FactTile({ fact, region, year }: StoryProps & { fact: StoryFact }) {
   const format = (value: number) => formatMeasure(value, fact.unit, { decimals: fact.decimals });
   const place = fact.scope === "national" ? "Indonesia" : regionName(region);
   const nationalOnly = fact.scope === "national" && region !== NATIONAL_CODE;
@@ -118,7 +118,7 @@ function FactTile({ fact, region, year }: StoryProps & { fact: StoryFact }) {
           <span className="sr-only">{EMPTY_VALUE_LABEL}</span>
         </p>
       ) : (
-        <p className="text-2xl font-semibold tracking-tight tabular">{format(fact.value)}</p>
+        <p className="text-2xl font-semibold tracking-tight">{format(fact.value)}</p>
       )}
       <p className="text-xs text-muted-foreground">
         {fact.period === null

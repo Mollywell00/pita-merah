@@ -1,6 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// Tahap 4: /metodologi and /kalender (4a), /dashboard (4b), / (4c).
+// Tahap 4: /metodologi and /kalender (4a), /dashboard (4b), / (4c), /design-system (4d).
 
 const NAVIGATION = { timeout: 15_000 };
 
@@ -171,5 +171,42 @@ test.describe("landing page", () => {
     await expect(creator).toContainText("[Nama pembuat]");
     await expect(creator.getByRole("link")).toHaveCount(0);
     await expect(page.locator("#teknologi")).toContainText("[Tautan GitHub]");
+  });
+});
+
+test.describe("design system", () => {
+  test("shows the sections and the color tokens with light and dark values", async ({ page }) => {
+    await page.goto("/design-system");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Design system");
+    await expect(page.getByRole("navigation", { name: "Di halaman ini" }).getByRole("link")).toHaveCount(8);
+    await expect(page.locator("[data-token]")).toHaveCount(33);
+    const accent = page.locator('[data-token="viz-accent"]');
+    await expect(accent).toContainText("#257de0");
+    await expect(accent).toContainText("#338ced");
+    await expect(page.locator('[data-token="status-good"]')).toContainText("sama di mode gelap");
+  });
+
+  test("format examples come from the formatters", async ({ page }) => {
+    await page.goto("/design-system");
+    const table = page.getByRole("table", { name: /Format angka dan tanggal/ });
+    await expect(table.getByRole("row", { name: /Ribuan/ })).toContainText("1.234.567");
+    await expect(table.getByRole("row", { name: /Bulan/ })).toContainText("Nov 2026");
+  });
+
+  test("live examples: relation card, province strip, and map", async ({ page }) => {
+    await page.goto("/design-system");
+    const examples = page.locator("#contoh");
+    await expect(examples.locator("article#r12")).toBeVisible();
+    await expect(examples.locator("article#r13 [data-province-strip]").first()).toBeVisible();
+    const map = examples.locator("article#r10");
+    await map.scrollIntoViewIfNeeded();
+    await expect(map.locator("[data-province-map]")).toBeVisible();
+    await expect(map).toContainText("disorot: Jawa Barat");
+  });
+
+  test("the empty value reads as 'Data tidak tersedia'", async ({ page }) => {
+    await page.goto("/design-system");
+    const row = page.getByRole("table", { name: /Contoh tabel/ }).getByRole("row", { name: /Papua Selatan/ });
+    await expect(row).toContainText("Data tidak tersedia");
   });
 });

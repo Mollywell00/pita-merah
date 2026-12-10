@@ -209,7 +209,7 @@ export default function HomePage() {
                   </div>
                   <div className="flex flex-col gap-0.5" data-preview={theme.slug}>
                     <p className="text-sm font-medium">{fact.label}</p>
-                    <p className="text-3xl font-semibold tracking-tight tabular">
+                    <p className="text-3xl font-semibold tracking-tight">
                       {fact.value === null
                         ? "—"
                         : formatMeasure(fact.value, fact.unit, { decimals: fact.decimals })}
@@ -264,17 +264,15 @@ export default function HomePage() {
           <dl className="grid gap-4 sm:grid-cols-3">
             <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Sumber</dt>
-              <dd className="text-2xl font-semibold tracking-tight tabular">{catalog.length} data BPS</dd>
+              <dd className="text-2xl font-semibold tracking-tight">{catalog.length} data BPS</dd>
             </div>
             <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Data terakhir diolah</dt>
-              <dd className="text-2xl font-semibold tracking-tight tabular">
-                {formatDate(meta.generatedAt)}
-              </dd>
+              <dd className="text-2xl font-semibold tracking-tight">{formatDate(meta.generatedAt)}</dd>
             </div>
             <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Pembaruan BPS terbaru</dt>
-              <dd className="text-2xl font-semibold tracking-tight tabular">{formatDate(newestRelease)}</dd>
+              <dd className="text-2xl font-semibold tracking-tight">{formatDate(newestRelease)}</dd>
             </div>
           </dl>
           <div className="flex max-w-prose flex-col gap-3 text-sm">

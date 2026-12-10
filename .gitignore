@@ -34,3 +34,5 @@ Thumbs.db
 
 # all markdown files (owner's decision)
 *.md
+# except the README, the public case study of the repo (owner approved, 2026-12-11)
+!README.md

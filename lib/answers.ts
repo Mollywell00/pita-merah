@@ -4,6 +4,7 @@
 import { findRegion } from "@/etl/config/regions";
 import { formatNumber, formatPercent, formatPeriod, formatRupiahCompact } from "./format";
 import { EDUCATION_PHRASES } from "./labels";
+import { STRENGTH_LABELS, correlationStrength, pearson } from "./stats";
 
 type EducationValue = { education: string; value: number | null };
 
@@ -73,4 +74,84 @@ export function answerR13(input: R13Input): string {
     );
   }
   return parts.join(" ");
+}
+
+// --- Tahap 2b: kesejahteraan -------------------------------------------------------------------
+
+type ScatterAnswerInput = {
+  /** "2025", or a longer label such as "2024 (kemiskinan Maret 2024 → Maret 2025)". */
+  when: string;
+  pairs: readonly { x: number; y: number }[];
+  /** Sentence when r < 0 and when r > 0, after "Pada {when}, ". */
+  negative: string;
+  positive: string;
+  /** Sentence when there is (almost) no relation. */
+  none: string;
+};
+
+/** Direction + strength of a province scatter, in "cenderung" words (§ 5.6). */
+export function answerCorrelation({ when, pairs, negative, positive, none }: ScatterAnswerInput): string {
+  const r = pearson(pairs);
+  if (r === null) return `Data ${when} belum cukup untuk melihat pola antar provinsi.`;
+  const strength = correlationStrength(r);
+  const detail = `(koefisien korelasi ${formatCoefficient(r, 2)}, ${pairs.length} provinsi)`;
+  if (strength === "none") return `Pada ${when}, ${none} ${detail}.`;
+  return `Pada ${when}, ${r < 0 ? negative : positive}. Hubungannya ${STRENGTH_LABELS[strength]} ${detail}.`;
+}
+
+function formatCoefficient(value: number, decimals: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+}
+
+type TrendInput = {
+  label: string;
+  start: { period: string; value: number } | null;
+  end: { period: string; value: number } | null;
+};
+
+type Direction = "up" | "down" | "flat";
+
+const FLAT_THRESHOLD = 0.05; // percentage points; smaller changes count as "tetap"
+
+function direction(start: number, end: number): Direction {
+  if (Math.abs(end - start) < FLAT_THRESHOLD) return "flat";
+  return end > start ? "up" : "down";
+}
+
+const DIRECTION_VERBS: Record<Direction, string> = { up: "naik", down: "turun", flat: "relatif tetap" };
+
+function trendSentence({ label, start, end }: TrendInput): string {
+  const verb = DIRECTION_VERBS[direction(start!.value, end!.value)];
+  return (
+    `${label} ${verb} dari ${formatPercent(start!.value, 2)} (${formatPeriod(start!.period, "long")}) ` +
+    `menjadi ${formatPercent(end!.value, 2)} (${formatPeriod(end!.period, "long")}).`
+  );
+}
+
+/** R3: direction of poverty and unemployment between the first and the last comparable round. */
+export function answerR03(input: {
+  regionName: string;
+  poverty: TrendInput;
+  unemployment: TrendInput;
+}): string {
+  const { regionName, poverty, unemployment } = input;
+  if (!poverty.start || !poverty.end || !unemployment.start || !unemployment.end) {
+    return `Data kemiskinan dan pengangguran ${regionName} belum cukup untuk dibandingkan.`;
+  }
+  const a = direction(poverty.start.value, poverty.end.value);
+  const b = direction(unemployment.start.value, unemployment.end.value);
+  const together =
+    a === b
+      ? "Keduanya bergerak searah pada periode ini."
+      : a === "flat" || b === "flat"
+        ? "Salah satunya hampir tidak berubah, jadi arahnya tidak dapat dibandingkan."
+        : "Keduanya bergerak berlawanan arah pada periode ini.";
+  return `Di ${regionName}, ${lowerFirst(trendSentence(poverty))} ${trendSentence(unemployment)} ${together}`;
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }

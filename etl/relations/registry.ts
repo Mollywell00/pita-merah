@@ -2,7 +2,11 @@
 // Only relations with build() are written to data/processed/relations/.
 
 import type { RelationId, ThemeSlug } from "../lib/types.ts";
+import { buildR01 } from "./r01.ts";
 import { buildR02 } from "./r02.ts";
+import { buildR03 } from "./r03.ts";
+import { buildR06 } from "./r06.ts";
+import { buildR11 } from "./r11.ts";
 import { buildR12 } from "./r12.ts";
 import { buildR13 } from "./r13.ts";
 import type { RelationBuild } from "./types.ts";
@@ -29,6 +33,7 @@ export const RELATIONS: readonly RelationDefinition[] = [
       "Apakah provinsi dengan rata-rata lama sekolah lebih tinggi cenderung punya persentase penduduk miskin lebih rendah?",
     scope: "province",
     indicators: ["mean_years_schooling", "poverty_rate"],
+    build: buildR01,
   },
   {
     id: "r02",
@@ -46,6 +51,7 @@ export const RELATIONS: readonly RelationDefinition[] = [
     question: "Apakah kemiskinan dan pengangguran bergerak searah?",
     scope: "province",
     indicators: ["poverty_rate", "unemployment_rate"],
+    build: buildR03,
   },
   {
     id: "r04",
@@ -70,6 +76,7 @@ export const RELATIONS: readonly RelationDefinition[] = [
     question: "Apakah provinsi dengan NTP lebih tinggi cenderung punya kemiskinan desa lebih rendah?",
     scope: "province",
     indicators: ["farmer_terms_of_trade", "poverty_rate"],
+    build: buildR06,
   },
   {
     // Scope is decided in Tahap 2c: rice_price_mill is national only (docs/RELASI.md).
@@ -112,6 +119,7 @@ export const RELATIONS: readonly RelationDefinition[] = [
       "Apakah provinsi yang ekonominya tumbuh lebih cepat cenderung lebih cepat menurunkan kemiskinan?",
     scope: "province",
     indicators: ["grdp_growth", "poverty_rate"],
+    build: buildR11,
   },
   {
     id: "r12",

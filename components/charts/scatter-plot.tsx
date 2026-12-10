@@ -1,0 +1,355 @@
+"use client";
+
+// Scatter plot (R1, R6, R11): one dot per province.
+// Specs: PERATURAN-PROYEK.md § 8.1. Emphasis: the selected province is blue, the others gray;
+// without a selection every dot uses the first categorical color. Dots are 10 px with a 2 px
+// surface ring so overlapping dots stay apart. Only the selected dot gets a direct label.
+// Pointer: the nearest dot within NEAREST_RADIUS shows the tooltip (rule 10, dense scatter).
+// Keyboard: one Tab stop, arrow keys move between dots from left to right.
+
+import { localPoint } from "@visx/event";
+import { useParentSize } from "@visx/responsive";
+import { scaleLinear } from "@visx/scale";
+import { TooltipWithBounds, useTooltip } from "@visx/tooltip";
+import { type KeyboardEvent, type PointerEvent, useId, useMemo, useRef, useState } from "react";
+import { type MeasureUnit, formatMeasure, formatNumber } from "@/lib/format";
+
+export type ScatterDatum = { key: string; label: string; x: number; y: number };
+
+export type ScatterAxis = {
+  /** Short name for the axis title and the tooltip, e.g. "Rata-rata lama sekolah (tahun)". */
+  label: string;
+  unit: MeasureUnit;
+  decimals: number;
+};
+
+const HEIGHT = 340;
+const MARGIN = { top: 28, right: 16, bottom: 44, left: 52 };
+const DOT_RADIUS = 5; // 10 px marker (rule 12: >= 8 px)
+const HIGHLIGHT_RADIUS = 6;
+const RING_WIDTH = 2;
+const NEAREST_RADIUS = 32; // px; pointer further than this from every dot shows nothing
+const DOMAIN_PADDING = 0.06; // share of the data range added on each side
+const TICK_COUNT = 5;
+const FONT_SIZE = 12;
+const LABEL_OFFSET = 10;
+const FOCUS_RADIUS = 10;
+const DIMMED_OPACITY = 0.45;
+
+type ScatterPlotProps = {
+  data: readonly ScatterDatum[];
+  x: ScatterAxis;
+  y: ScatterAxis;
+  title: string;
+  description: string;
+  highlightKey?: string | null;
+  /** Draws a reference line at y = 0 when 0 is inside the range (e.g. change in poverty). */
+  zeroLine?: boolean;
+};
+
+function paddedDomain(values: readonly number[]): [number, number] {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pad = (max - min || Math.abs(max) || 1) * DOMAIN_PADDING;
+  // Padding never pushes an all-positive measure below 0 (no "-5%" tick for a rate).
+  return [min >= 0 ? Math.max(0, min - pad) : min - pad, max + pad];
+}
+
+export function ScatterPlot({
+  data,
+  x: xAxis,
+  y: yAxis,
+  title,
+  description,
+  highlightKey = null,
+  zeroLine = false,
+}: ScatterPlotProps) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const { parentRef, width } = useParentSize({ debounceTime: 50 });
+  const { tooltipData, tooltipLeft, tooltipTop, tooltipOpen, showTooltip, hideTooltip } =
+    useTooltip<ScatterDatum>();
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const dotRefs = useRef<(SVGGElement | null)[]>([]);
+
+  // Keyboard order: left to right, then bottom to top.
+  const points = useMemo(() => [...data].sort((a, b) => a.x - b.x || a.y - b.y), [data]);
+  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
+  const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const x = scaleLinear<number>({
+    domain: paddedDomain(points.map((point) => point.x)),
+    range: [MARGIN.left, MARGIN.left + plotWidth],
+    nice: true,
+  });
+  const y = scaleLinear<number>({
+    domain: paddedDomain(points.map((point) => point.y)),
+    range: [MARGIN.top + plotHeight, MARGIN.top],
+    nice: true,
+  });
+  const xTicks = x.ticks(TICK_COUNT);
+  const yTicks = y.ticks(TICK_COUNT);
+  const [yMin, yMax] = y.domain();
+  const showZero = zeroLine && yMin < 0 && yMax > 0;
+
+  const emphasis = highlightKey !== null && points.some((point) => point.key === highlightKey);
+  const highlighted = emphasis ? points.find((point) => point.key === highlightKey) : undefined;
+  // The highlighted dot is drawn last so it sits on top.
+  const drawOrder = emphasis
+    ? [...points.filter((point) => point.key !== highlightKey), highlighted!]
+    : points;
+
+  const formatX = (value: number) => formatMeasure(value, xAxis.unit, { decimals: xAxis.decimals });
+  const formatY = (value: number) => formatMeasure(value, yAxis.unit, { decimals: yAxis.decimals });
+  // Tick labels stay short: no "poin" suffix (the axis title carries the unit).
+  const tick = (value: number, axis: ScatterAxis) => {
+    const decimals = Number.isInteger(value) ? 0 : 1;
+    return axis.unit === "percentage_point"
+      ? formatNumber(value, decimals)
+      : formatMeasure(value, axis.unit, { decimals, compact: true });
+  };
+
+  function dotColor(key: string): string {
+    if (!emphasis) return "var(--viz-1)";
+    return key === highlightKey ? "var(--viz-accent)" : "var(--viz-muted)";
+  }
+
+  function show(point: ScatterDatum) {
+    showTooltip({ tooltipData: point, tooltipLeft: x(point.x), tooltipTop: y(point.y) });
+  }
+
+  function hide() {
+    setFocusedKey(null);
+    hideTooltip();
+  }
+
+  function onPointerMove(event: PointerEvent<SVGRectElement>) {
+    const position = localPoint(event);
+    if (!position) return;
+    let nearest: ScatterDatum | null = null;
+    let best = NEAREST_RADIUS ** 2;
+    for (const point of points) {
+      const distance = (x(point.x) - position.x) ** 2 + (y(point.y) - position.y) ** 2;
+      if (distance <= best) {
+        best = distance;
+        nearest = point;
+      }
+    }
+    if (nearest) show(nearest);
+    else hideTooltip();
+  }
+
+  function onKeyDown(event: KeyboardEvent<SVGGElement>, index: number) {
+    const last = points.length - 1;
+    const keys: Record<string, number> = {
+      ArrowRight: Math.min(last, index + 1),
+      ArrowDown: Math.min(last, index + 1),
+      ArrowLeft: Math.max(0, index - 1),
+      ArrowUp: Math.max(0, index - 1),
+      Home: 0,
+      End: last,
+    };
+    const next = keys[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActiveIndex(next);
+    dotRefs.current[next]?.focus();
+  }
+
+  return (
+    <div className="w-full">
+      <div ref={parentRef} className="relative w-full" style={{ height: HEIGHT }}>
+        {width > 0 && points.length > 0 && (
+          <svg
+            width={width}
+            height={HEIGHT}
+            role="group"
+            aria-labelledby={titleId}
+            aria-describedby={descriptionId}
+            data-chart-svg
+          >
+            <title id={titleId}>{title}</title>
+            <desc id={descriptionId}>
+              {`${description} Gunakan tombol panah untuk berpindah antar titik, dari kiri ke kanan.`}
+            </desc>
+
+            {/* Gridlines and axis labels: thin, solid, recessive */}
+            <g aria-hidden>
+              {yTicks.map((value) => (
+                <g key={`y${value}`}>
+                  <line
+                    x1={MARGIN.left}
+                    x2={MARGIN.left + plotWidth}
+                    y1={y(value)}
+                    y2={y(value)}
+                    stroke="var(--viz-grid)"
+                  />
+                  <text
+                    x={MARGIN.left - 8}
+                    y={y(value)}
+                    textAnchor="end"
+                    dominantBaseline="central"
+                    fontSize={FONT_SIZE}
+                    fill="var(--muted-foreground)"
+                    className="tabular"
+                  >
+                    {tick(value, yAxis)}
+                  </text>
+                </g>
+              ))}
+              {xTicks.map((value) => (
+                <g key={`x${value}`}>
+                  <line
+                    x1={x(value)}
+                    x2={x(value)}
+                    y1={MARGIN.top}
+                    y2={MARGIN.top + plotHeight}
+                    stroke="var(--viz-grid)"
+                  />
+                  <text
+                    x={x(value)}
+                    y={MARGIN.top + plotHeight + 16}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={FONT_SIZE}
+                    fill="var(--muted-foreground)"
+                    className="tabular"
+                  >
+                    {tick(value, xAxis)}
+                  </text>
+                </g>
+              ))}
+              {showZero && (
+                <line
+                  x1={MARGIN.left}
+                  x2={MARGIN.left + plotWidth}
+                  y1={y(0)}
+                  y2={y(0)}
+                  stroke="var(--viz-axis)"
+                  strokeWidth={1.5}
+                />
+              )}
+              <line
+                x1={MARGIN.left}
+                x2={MARGIN.left + plotWidth}
+                y1={MARGIN.top + plotHeight}
+                y2={MARGIN.top + plotHeight}
+                stroke="var(--viz-axis)"
+              />
+              {/* Axis titles: y on top-left (horizontal, easier to read), x bottom-right */}
+              <text x={MARGIN.left} y={12} fontSize={FONT_SIZE} fontWeight={500} fill="var(--foreground)">
+                {`↑ ${yAxis.label}`}
+              </text>
+              <text
+                x={MARGIN.left + plotWidth}
+                y={HEIGHT - 6}
+                textAnchor="end"
+                fontSize={FONT_SIZE}
+                fontWeight={500}
+                fill="var(--foreground)"
+              >
+                {`${xAxis.label} →`}
+              </text>
+            </g>
+
+            {/* Dots */}
+            {drawOrder.map((point) => {
+              const index = points.indexOf(point);
+              const isHighlighted = emphasis && point.key === highlightKey;
+              const dimmed = tooltipOpen && tooltipData?.key !== point.key && !isHighlighted;
+              return (
+                <g
+                  key={point.key}
+                  ref={(element) => {
+                    dotRefs.current[index] = element;
+                  }}
+                  tabIndex={index === activeIndex ? 0 : -1}
+                  role="img"
+                  aria-label={`${point.label}: ${xAxis.label} ${formatX(point.x)}, ${yAxis.label} ${formatY(point.y)}`}
+                  className="outline-none"
+                  onFocus={() => {
+                    setActiveIndex(index);
+                    setFocusedKey(point.key);
+                    show(point);
+                  }}
+                  onBlur={hide}
+                  onKeyDown={(event) => onKeyDown(event, index)}
+                >
+                  {focusedKey === point.key && (
+                    <circle
+                      cx={x(point.x)}
+                      cy={y(point.y)}
+                      r={FOCUS_RADIUS}
+                      fill="none"
+                      stroke="var(--ring)"
+                      strokeWidth={2}
+                    />
+                  )}
+                  <circle
+                    cx={x(point.x)}
+                    cy={y(point.y)}
+                    r={isHighlighted ? HIGHLIGHT_RADIUS : DOT_RADIUS}
+                    fill={dotColor(point.key)}
+                    stroke="var(--viz-surface)"
+                    strokeWidth={RING_WIDTH}
+                    opacity={dimmed ? DIMMED_OPACITY : 1}
+                  />
+                </g>
+              );
+            })}
+
+            {/* Direct label for the selected province only (rule 14) */}
+            {highlighted && (
+              <text
+                x={
+                  x(highlighted.x) +
+                  (x(highlighted.x) > MARGIN.left + plotWidth * 0.7 ? -LABEL_OFFSET : LABEL_OFFSET)
+                }
+                y={y(highlighted.y) - LABEL_OFFSET}
+                textAnchor={x(highlighted.x) > MARGIN.left + plotWidth * 0.7 ? "end" : "start"}
+                fontSize={FONT_SIZE}
+                fontWeight={600}
+                fill="var(--foreground)"
+                stroke="var(--viz-surface)"
+                strokeWidth={3}
+                paintOrder="stroke"
+                aria-hidden
+              >
+                {highlighted.label}
+              </text>
+            )}
+
+            {/* Pointer layer: nearest-dot detection over the whole plot */}
+            <rect
+              x={MARGIN.left}
+              y={MARGIN.top}
+              width={plotWidth}
+              height={plotHeight}
+              fill="transparent"
+              onPointerMove={onPointerMove}
+              onPointerLeave={hideTooltip}
+              aria-hidden
+            />
+          </svg>
+        )}
+        {tooltipOpen && tooltipData && (
+          <TooltipWithBounds
+            left={tooltipLeft}
+            top={tooltipTop}
+            unstyled
+            applyPositionStyle
+            className="pointer-events-none z-10 rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+          >
+            <p className="font-semibold">{tooltipData.label}</p>
+            <p className="text-xs text-muted-foreground">
+              {xAxis.label}: <span className="font-medium text-foreground">{formatX(tooltipData.x)}</span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {yAxis.label}: <span className="font-medium text-foreground">{formatY(tooltipData.y)}</span>
+            </p>
+          </TooltipWithBounds>
+        )}
+      </div>
+    </div>
+  );
+}

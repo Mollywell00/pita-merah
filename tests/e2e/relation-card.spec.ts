@@ -51,7 +51,7 @@ test.describe("relation card", () => {
 });
 
 test.describe("accessibility (axe)", () => {
-  for (const path of ["/", "/dashboard", "/design-system", "/tema/pasar-kerja"]) {
+  for (const path of ["/", "/dashboard", "/design-system", "/tema/pasar-kerja", "/tema/kesejahteraan"]) {
     for (const scheme of ["light", "dark"] as const) {
       test(`${path} has no WCAG A/AA violations (${scheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });

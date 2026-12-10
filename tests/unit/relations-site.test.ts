@@ -175,8 +175,18 @@ describe("data/processed/relations", () => {
     ? readdirSync(RELATIONS_DIR).filter((n) => n.endsWith(".json"))
     : [];
 
-  it("has the files of Tahap 2a", () => {
-    expect(files).toEqual(expect.arrayContaining(["r02.json", "r12.json", "r13.json"]));
+  it("has the files of Tahap 2a and 2b", () => {
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "r01.json",
+        "r02.json",
+        "r03.json",
+        "r06.json",
+        "r11.json",
+        "r12.json",
+        "r13.json",
+      ]),
+    );
   });
 
   it.each(files)("%s matches the schema and the registry", (name) => {

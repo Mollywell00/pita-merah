@@ -4,7 +4,11 @@ import type { ComponentType } from "react";
 import type { RelationId } from "@/etl/lib/types";
 import { findRelation } from "@/etl/relations/registry";
 import { type GlobalFilters, readFilters } from "@/lib/filters";
+import { R01Card } from "./r01-card";
 import { R02Card } from "./r02-card";
+import { R03Card } from "./r03-card";
+import { R06Card } from "./r06-card";
+import { R11Card } from "./r11-card";
 import { R12Card } from "./r12-card";
 import { R13Card } from "./r13-card";
 import { RelationNoticeCard } from "./shared";
@@ -12,13 +16,21 @@ import { RelationNoticeCard } from "./shared";
 type CardProps = { filters: GlobalFilters; className?: string };
 
 const CARDS: Partial<Record<RelationId, ComponentType<CardProps>>> = {
+  r01: R01Card,
   r02: R02Card,
+  r03: R03Card,
+  r06: R06Card,
+  r11: R11Card,
   r12: R12Card,
   r13: R13Card,
 };
 
 /** Grid width of each card on large screens (12-column grid). */
 const SPANS: Partial<Record<RelationId, string>> = {
+  r01: "col-span-12 xl:col-span-6",
+  r03: "col-span-12 xl:col-span-6",
+  r06: "col-span-12 xl:col-span-6",
+  r11: "col-span-12 xl:col-span-6",
   r02: "col-span-12 xl:col-span-6",
   r12: "col-span-12 xl:col-span-6",
   r13: "col-span-12",

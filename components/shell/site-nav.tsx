@@ -8,6 +8,7 @@ import {
   HeartHandshake,
   Landmark,
   LayoutDashboard,
+  MapPin,
   type LucideIcon,
   Palette,
   ShoppingBasket,
@@ -15,7 +16,7 @@ import {
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { filterQuery } from "@/lib/filters";
+import { navQuery } from "@/lib/filters";
 import { NAV_SECTIONS, type NavIcon, isActivePath } from "@/lib/navigation";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
@@ -24,6 +25,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   welfare: HeartHandshake,
   "purchasing-power": ShoppingBasket,
   "regional-economy": Landmark,
+  province: MapPin,
   compare: GitCompareArrows,
   methodology: BookOpenText,
   calendar: CalendarDays,
@@ -77,5 +79,11 @@ export function SiteNav({ pathname = null, query = "", onNavigate }: SiteNavProp
 export function SiteNavWithFilters({ onNavigate }: Pick<SiteNavProps, "onNavigate">) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  return <SiteNav pathname={pathname} query={filterQuery(searchParams.toString())} onNavigate={onNavigate} />;
+  return (
+    <SiteNav
+      pathname={pathname}
+      query={navQuery(pathname, searchParams.toString())}
+      onNavigate={onNavigate}
+    />
+  );
 }

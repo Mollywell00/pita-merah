@@ -22,6 +22,8 @@ type FilterComboboxProps = {
   options: readonly FilterOption[];
   onChange?: (value: string) => void;
   searchPlaceholder: string;
+  /** Shown when no option is selected. */
+  placeholder?: string;
   disabled?: boolean;
   className?: string;
 };
@@ -33,6 +35,7 @@ export function FilterCombobox({
   options,
   onChange,
   searchPlaceholder,
+  placeholder = "",
   disabled = false,
   className,
 }: FilterComboboxProps) {
@@ -52,7 +55,9 @@ export function FilterCombobox({
         >
           <span className="flex min-w-0 items-baseline gap-1.5">
             <span className="text-muted-foreground">{label}</span>
-            <span className="truncate font-medium">{selected?.label}</span>
+            <span className={cn("truncate font-medium", !selected && "text-muted-foreground")}>
+              {selected?.label ?? placeholder}
+            </span>
           </span>
           <ChevronsUpDown className="opacity-60" aria-hidden />
         </Button>

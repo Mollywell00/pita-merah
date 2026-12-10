@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ProvinceProfileLink } from "@/components/province/profile-link";
 import { FilteredRelationCard, RelationCardFor } from "@/components/relation/cards";
 import { getMeta } from "@/lib/data";
 import { filterYears } from "@/lib/data-schema";
@@ -34,6 +35,9 @@ export default async function ThemePage({ params, searchParams }: ThemePageProps
         <p className="text-sm font-medium text-muted-foreground">Tema</p>
         <h1 className="text-heading font-semibold tracking-tight">{theme.title}</h1>
         <p className="max-w-prose text-muted-foreground">{theme.description}</p>
+        <Suspense fallback={null}>
+          <ProvinceProfileLink searchParams={searchParams} years={years} />
+        </Suspense>
       </div>
       <div className="grid grid-cols-12 gap-6">
         {theme.relations.map((id) => (

@@ -6,6 +6,7 @@ export type NavIcon =
   | "welfare"
   | "purchasing-power"
   | "regional-economy"
+  | "province"
   | "compare"
   | "methodology"
   | "calendar"
@@ -30,7 +31,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   },
   {
     label: "Wilayah",
-    items: [{ label: "Bandingkan provinsi", href: "/bandingkan", icon: "compare" }],
+    items: [
+      { label: "Profil provinsi", href: "/provinsi", icon: "province" },
+      { label: "Bandingkan provinsi", href: "/bandingkan", icon: "compare" },
+    ],
   },
   {
     label: "Tentang data",

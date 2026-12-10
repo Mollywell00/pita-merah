@@ -3,7 +3,14 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { NATIONAL, PROVINCES } from "@/etl/config/regions";
-import { DEFAULT_FILTERS, type GlobalFilters, readFilters, writeFilters } from "@/lib/filters";
+import {
+  DEFAULT_FILTERS,
+  type GlobalFilters,
+  filterHref,
+  provinceFromPath,
+  readFilters,
+  showsRegionFilter,
+} from "@/lib/filters";
 import { FilterCombobox, type FilterOption } from "./filter-combobox";
 
 const LATEST = "latest";
@@ -23,21 +30,31 @@ type GlobalFiltersViewProps = {
   years: readonly string[];
   onChange?: (filters: GlobalFilters) => void;
   disabled?: boolean;
+  /** False on pages with their own province pickers (/bandingkan). */
+  showRegion?: boolean;
 };
 
 /** Province and period filters. Without onChange it renders the static fallback. */
-export function GlobalFiltersView({ filters, years, onChange, disabled = false }: GlobalFiltersViewProps) {
+export function GlobalFiltersView({
+  filters,
+  years,
+  onChange,
+  disabled = false,
+  showRegion = true,
+}: GlobalFiltersViewProps) {
   return (
     <div role="group" aria-label="Filter global" className="flex flex-wrap items-center gap-2">
-      <FilterCombobox
-        label="Provinsi"
-        value={filters.region}
-        options={REGION_OPTIONS}
-        onChange={(region) => onChange?.({ ...filters, region })}
-        searchPlaceholder="Cari provinsi…"
-        disabled={disabled}
-        className="w-full sm:w-64"
-      />
+      {showRegion && (
+        <FilterCombobox
+          label="Provinsi"
+          value={filters.region}
+          options={REGION_OPTIONS}
+          onChange={(region) => onChange?.({ ...filters, region })}
+          searchPlaceholder="Cari provinsi…"
+          disabled={disabled}
+          className="w-full sm:w-64"
+        />
+      )}
       <FilterCombobox
         label="Periode"
         value={filters.year ?? LATEST}
@@ -57,7 +74,10 @@ export function GlobalFiltersControl({ years }: { years: readonly string[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
-  const filters = readFilters(searchParams, years);
+  const pathCode = provinceFromPath(pathname);
+  const read = readFilters(searchParams, years);
+  // On /provinsi/[kode] the province comes from the path, not from ?provinsi.
+  const filters = pathCode ? { ...read, region: pathCode } : read;
 
   // Dims the page content while the new data loads (PERATURAN-PROYEK.md rule 17).
   useEffect(() => {
@@ -68,13 +88,20 @@ export function GlobalFiltersControl({ years }: { years: readonly string[] }) {
   }, [pending]);
 
   function change(next: GlobalFilters) {
-    const query = writeFilters(searchParams.toString(), next);
-    startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
+    const href = filterHref(pathname, searchParams.toString(), next);
+    // A new province page is a new page (push); a filter on the same page replaces the entry.
+    const samePage = href.split("?")[0] === pathname;
+    startTransition(() => (samePage ? router.replace(href, { scroll: false }) : router.push(href)));
   }
 
   return (
     <div aria-busy={pending}>
-      <GlobalFiltersView filters={filters} years={years} onChange={change} />
+      <GlobalFiltersView
+        filters={filters}
+        years={years}
+        onChange={change}
+        showRegion={showsRegionFilter(pathname)}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProvinceProfileLink } from "@/components/province/profile-link";
 import { FilteredRelationCard, RelationCardFor } from "@/components/relation/cards";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { getMeta } from "@/lib/data";
 import { filterYears } from "@/lib/data-schema";
 import { DEFAULT_FILTERS } from "@/lib/filters";
@@ -22,12 +23,22 @@ export async function generateMetadata({ params }: Pick<ThemePageProps, "params"
   return theme ? { title: theme.title, description: theme.description } : {};
 }
 
-// Theme page: the relation cards of one theme. The static shell shows the default filters;
+// Theme page: the relation cards of one theme. The slug is read inside <Suspense>, so the
+// App Shell for client navigation is shared by every theme link (Instant Navigation).
+export default function ThemePage({ params, searchParams }: ThemePageProps) {
+  const years = filterYears(getMeta());
+  return (
+    <Suspense fallback={<PageSkeleton eyebrow="Tema" />}>
+      <ThemeContent params={params} searchParams={searchParams} years={years} />
+    </Suspense>
+  );
+}
+
+// The static shell of a known slug shows the default filters;
 // each card then reads ?provinsi and ?periode inside its own <Suspense> boundary.
-export default async function ThemePage({ params, searchParams }: ThemePageProps) {
+async function ThemeContent({ params, searchParams, years }: ThemePageProps & { years: readonly string[] }) {
   const theme = findTheme((await params).slug);
   if (!theme) notFound();
-  const years = filterYears(getMeta());
 
   return (
     <div className="flex flex-col gap-8">

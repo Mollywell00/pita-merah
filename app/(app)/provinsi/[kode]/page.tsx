@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilteredProvinceSections, ProvinceSections } from "@/components/province/province-sections";
+import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { PROVINCES } from "@/etl/config/regions";
 import { getMeta } from "@/lib/data";
 import { filterYears } from "@/lib/data-schema";
@@ -36,12 +37,25 @@ export async function generateMetadata({ params }: Pick<ProvincePageProps, "para
 const PROVINCE_RELATION_COUNT =
   THEMES.flatMap((theme) => theme.relations).length - NATIONAL_ONLY_RELATIONS.length;
 
-// Province profile: the headline numbers of every relation for one province.
-// The static shell shows the latest period; ?periode is read inside <Suspense>.
-export default async function ProvincePage({ params, searchParams }: ProvincePageProps) {
+// Province profile: the headline numbers of every relation for one province. The code is read
+// inside <Suspense>, so the App Shell for client navigation is shared by every province link.
+export default function ProvincePage({ params, searchParams }: ProvincePageProps) {
+  const years = filterYears(getMeta());
+  return (
+    <Suspense fallback={<PageSkeleton eyebrow="Profil provinsi" />}>
+      <ProvinceContent params={params} searchParams={searchParams} years={years} />
+    </Suspense>
+  );
+}
+
+// The static shell of a known code shows the latest period; ?periode is read inside <Suspense>.
+async function ProvinceContent({
+  params,
+  searchParams,
+  years,
+}: ProvincePageProps & { years: readonly string[] }) {
   const province = findProvince((await params).kode);
   if (!province) notFound();
-  const years = filterYears(getMeta());
 
   return (
     <div className="flex flex-col gap-8">

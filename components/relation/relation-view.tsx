@@ -6,7 +6,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 type View = "chart" | "table";
 
-/** Chart | Table switch. Both stay in the DOM, so PNG export also works from the table view. */
+/**
+ * Chart | Table switch. The chart stays in the DOM (hidden in the table view), so PNG export always
+ * finds it. The table is mounted only when it is chosen: hidden tables of 38 rows made the theme
+ * and province pages heavy (DOM size, hydration) for content no one sees until they ask for it.
+ */
 export function RelationView({ chart, table }: { chart: ReactNode; table: ReactNode }) {
   const [view, setView] = useState<View>("chart");
 
@@ -32,7 +36,7 @@ export function RelationView({ chart, table }: { chart: ReactNode; table: ReactN
         </ToggleGroupItem>
       </ToggleGroup>
       <div hidden={view !== "chart"}>{chart}</div>
-      <div hidden={view !== "table"}>{table}</div>
+      {view === "table" && <div>{table}</div>}
     </div>
   );
 }

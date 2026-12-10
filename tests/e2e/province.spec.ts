@@ -92,7 +92,7 @@ test.describe("province profile", () => {
   // with a noindex tag; the status code can stay 200 (theme-page.spec.ts).
   test("an unknown province code shows the not-found page", async ({ page }) => {
     await page.goto("/provinsi/9999");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" })).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
   });
 });

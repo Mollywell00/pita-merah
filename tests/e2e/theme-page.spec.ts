@@ -58,7 +58,22 @@ test.describe("theme page /tema/pasar-kerja", () => {
   // and a noindex tag (node_modules/next/dist/docs/app/api-reference/file-conventions/loading.md).
   test("unknown theme shows the not-found page", async ({ page }) => {
     await page.goto("/tema/tidak-ada");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" })).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(1);
   });
+});
+
+test("an address that matches no route shows the Indonesian not-found page", async ({ page }) => {
+  await page.goto("/halaman-yang-tidak-ada");
+  await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+});
+
+test("the not-found page keeps the stored dark theme", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("bm-theme", "dark"));
+  for (const path of ["/tema/tidak-ada", "/provinsi/9999", "/halaman-yang-tidak-ada"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan" })).toBeVisible();
+    await expect(page.locator("html"), path).toHaveClass(/dark/);
+  }
 });

@@ -1,5 +1,11 @@
-// Table twin of a chart (PERATURAN-PROYEK.md § 8.1 rule 8). Cells arrive formatted; null = no data.
+"use client";
 
+// Table twin of a chart (PERATURAN-PROYEK.md § 8.1 rule 8). Cells arrive formatted; null = no data.
+// A client component on purpose: server pages then send only the rows (data) in the RSC payload,
+// not the full table markup. Hidden twins are not rendered at all (RelationView), so this keeps
+// the theme and province pages light.
+
+import { useEffect, useRef, useState } from "react";
 import { EMPTY_VALUE, EMPTY_VALUE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -11,19 +17,45 @@ type DataTableProps = {
   columns: readonly TableColumn[];
   rows: readonly TableRow[];
   /**
-   * For a wide table that scrolls sideways on small screens: the scroll box becomes a named,
-   * focusable region, so keyboard users can scroll it (WCAG 2.1.1).
+   * Name of the scroll region. Given = the box is always a focusable region (also in the static
+   * HTML), for tables that are known to be wide (the release calendar).
    */
   scrollLabel?: string;
 };
 
+/**
+ * True while the content is wider than the box. Watched with a ResizeObserver, so a rotated phone
+ * or a resized window updates it.
+ */
+function useOverflowX<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const check = () => setOverflows(box.scrollWidth > box.clientWidth + 1);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, overflows };
+}
+
 export function DataTable({ caption, columns, rows, scrollLabel }: DataTableProps) {
+  const { ref, overflows } = useOverflowX<HTMLDivElement>();
+  // A box that scrolls sideways must be reachable with the keyboard (WCAG 2.1.1): it then becomes
+  // a named, focusable region. A table that fits gets no extra Tab stop.
   const scrollProps =
-    scrollLabel === undefined ? {} : { role: "region", "aria-label": scrollLabel, tabIndex: 0 as const };
+    scrollLabel !== undefined || overflows
+      ? { role: "region", "aria-label": scrollLabel ?? caption, tabIndex: 0 as const }
+      : {};
   return (
     <div
+      ref={ref}
       {...scrollProps}
-      className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="relative overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>

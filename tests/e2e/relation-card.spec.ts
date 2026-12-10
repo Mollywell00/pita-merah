@@ -65,6 +65,11 @@ test.describe("accessibility (axe)", () => {
     "/bandingkan?a=3200&b=5100",
     "/metodologi",
     "/kalender",
+    // Tahap 5: sparse data, a year without data, and the not-found page
+    "/provinsi/9500",
+    "/dashboard?provinsi=9600&periode=2022",
+    "/tema/tidak-ada",
+    "/halaman-yang-tidak-ada",
   ]) {
     for (const scheme of ["light", "dark"] as const) {
       test(`${path} has no WCAG A/AA violations (${scheme})`, async ({ page }) => {
@@ -74,6 +79,39 @@ test.describe("accessibility (axe)", () => {
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .exclude("nextjs-portal") // Next.js dev indicator
+          .analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      });
+    }
+  }
+
+  // Table twins are mounted only when chosen, so they need their own run (Tahap 5).
+  for (const path of [
+    "/tema/pasar-kerja",
+    "/tema/kesejahteraan",
+    "/tema/daya-beli",
+    "/tema/ekonomi-daerah",
+    "/provinsi/3200",
+  ]) {
+    for (const scheme of ["light", "dark"] as const) {
+      test(`${path} table view has no WCAG A/AA violations (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto(path);
+        const toggles = page.locator("main").getByRole("radio", { name: "Tabel" });
+        const count = await toggles.count();
+        expect(count).toBeGreaterThan(0);
+        // A click before hydration does nothing, so click until the toggle reports "on".
+        for (let i = 0; i < count; i++) {
+          const toggle = toggles.nth(i);
+          await expect(async () => {
+            await toggle.click();
+            await expect(toggle).toHaveAttribute("aria-checked", "true", { timeout: 1_000 });
+          }).toPass({ timeout: 15_000 });
+        }
+        await expect(page.locator("main table").first()).toBeVisible();
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .exclude("nextjs-portal")
           .analyze();
         expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
       });

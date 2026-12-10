@@ -40,9 +40,13 @@ export default function ComparePage({ searchParams }: ComparePageProps) {
           angka nasional. Peringkat 1 berarti nilai tertinggi.
         </p>
       </div>
-      <Suspense fallback={<CompareView pair={{ a: null, b: null }} year={null} current="" disabled />}>
-        <FilteredCompare searchParams={searchParams} years={years} />
-      </Suspense>
+      {/* The static fallback (example pairs) is much shorter than a comparison. At least one screen
+          of height keeps the footer below the fold, so the swap does not shift it (CLS). */}
+      <div className="min-h-dvh">
+        <Suspense fallback={<CompareView pair={{ a: null, b: null }} year={null} current="" disabled />}>
+          <FilteredCompare searchParams={searchParams} years={years} />
+        </Suspense>
+      </div>
     </div>
   );
 }

@@ -1,30 +1,40 @@
 "use client";
 
-// Scatter plot (R1, R6, R11): one dot per province.
+// Scatter plot (R1, R6, R11) and bubble chart (R9): one dot per province.
 // Specs: PERATURAN-PROYEK.md § 8.1. Emphasis: the selected province is blue, the others gray;
 // without a selection every dot uses the first categorical color. Dots are 10 px with a 2 px
 // surface ring so overlapping dots stay apart. Only the selected dot gets a direct label.
 // Pointer: the nearest dot within NEAREST_RADIUS shows the tooltip (rule 10, dense scatter).
 // Keyboard: one Tab stop, arrow keys move between dots from left to right.
+// Bubble mode (`size`): circle AREA is proportional to the value (radius from 0, sqrt scale), with a
+// size legend; bigger bubbles are drawn first so small ones stay on top.
+// Log mode (`scale: "log"` on an axis): for values that differ by orders of magnitude (R9).
 
 import { localPoint } from "@visx/event";
 import { useParentSize } from "@visx/responsive";
-import { scaleLinear } from "@visx/scale";
+import { scaleLinear, scaleLog, scaleSqrt } from "@visx/scale";
 import { TooltipWithBounds, useTooltip } from "@visx/tooltip";
 import { type KeyboardEvent, type PointerEvent, useId, useMemo, useRef, useState } from "react";
 import { type MeasureUnit, formatMeasure, formatNumber } from "@/lib/format";
 
-export type ScatterDatum = { key: string; label: string; x: number; y: number };
+export type ScatterDatum = { key: string; label: string; x: number; y: number; size?: number };
 
 export type ScatterAxis = {
   /** Short name for the axis title and the tooltip, e.g. "Rata-rata lama sekolah (tahun)". */
   label: string;
   unit: MeasureUnit;
   decimals: number;
+  /** "log" needs values > 0. Default: linear. */
+  scale?: "linear" | "log";
 };
 
+export type ScatterSize = { label: string; unit: MeasureUnit; decimals: number };
+
 const HEIGHT = 340;
-const MARGIN = { top: 28, right: 16, bottom: 44, left: 52 };
+const MARGIN = { top: 28, right: 16, bottom: 44 };
+const MIN_LEFT_MARGIN = 52;
+const TICK_CHAR_WIDTH = 6.8; // average glyph width of IBM Plex Sans at 12 px
+const TICK_GAP = 8;
 const DOT_RADIUS = 5; // 10 px marker (rule 12: >= 8 px)
 const HIGHLIGHT_RADIUS = 6;
 const RING_WIDTH = 2;
@@ -35,6 +45,14 @@ const FONT_SIZE = 12;
 const LABEL_OFFSET = 10;
 const FOCUS_RADIUS = 10;
 const DIMMED_OPACITY = 0.45;
+const MAX_BUBBLE_RADIUS = 16;
+const MIN_MAX_BUBBLE_RADIUS = 8; // largest bubble on narrow screens
+const PLOT_WIDTH_PER_BUBBLE_PX = 30; // the largest radius is about 1/30 of the plot width
+const MIN_BUBBLE_RADIUS = 4; // 8 px marker floor (rule 12)
+const BUBBLE_OPACITY = 0.8;
+const LOG_PADDING = 1.25; // factor added below the minimum and above the maximum
+const LOG_STEPS = [1, 2, 5] as const;
+const MAX_LOG_TICKS = 7;
 
 type ScatterPlotProps = {
   data: readonly ScatterDatum[];
@@ -45,7 +63,31 @@ type ScatterPlotProps = {
   highlightKey?: string | null;
   /** Draws a reference line at y = 0 when 0 is inside the range (e.g. change in poverty). */
   zeroLine?: boolean;
+  /** Bubble mode: circle area follows `datum.size`. */
+  size?: ScatterSize;
 };
+
+/** 1-2-5 ticks per power of ten inside the domain; only powers of ten when that gives too many. */
+export function logTicks([min, max]: readonly [number, number]): number[] {
+  const ticks: number[] = [];
+  for (let exponent = Math.floor(Math.log10(min)); exponent <= Math.ceil(Math.log10(max)); exponent++) {
+    for (const step of LOG_STEPS) {
+      const value = step * 10 ** exponent;
+      if (value >= min && value <= max) ticks.push(value);
+    }
+  }
+  return ticks.length > MAX_LOG_TICKS ? ticks.filter((value) => Number.isInteger(Math.log10(value))) : ticks;
+}
+
+function axisScale(values: readonly number[], axis: ScatterAxis, range: [number, number]) {
+  if (axis.scale === "log") {
+    const domain: [number, number] = [Math.min(...values) / LOG_PADDING, Math.max(...values) * LOG_PADDING];
+    const scale = scaleLog<number>({ domain, range });
+    return { scale, ticks: logTicks(domain) };
+  }
+  const scale = scaleLinear<number>({ domain: paddedDomain(values), range, nice: true });
+  return { scale, ticks: scale.ticks(TICK_COUNT) };
+}
 
 function paddedDomain(values: readonly number[]): [number, number] {
   const min = Math.min(...values);
@@ -63,6 +105,7 @@ export function ScatterPlot({
   description,
   highlightKey = null,
   zeroLine = false,
+  size,
 }: ScatterPlotProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -75,32 +118,12 @@ export function ScatterPlot({
 
   // Keyboard order: left to right, then bottom to top.
   const points = useMemo(() => [...data].sort((a, b) => a.x - b.x || a.y - b.y), [data]);
-  const plotWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
   const plotHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
-  const x = scaleLinear<number>({
-    domain: paddedDomain(points.map((point) => point.x)),
-    range: [MARGIN.left, MARGIN.left + plotWidth],
-    nice: true,
-  });
-  const y = scaleLinear<number>({
-    domain: paddedDomain(points.map((point) => point.y)),
-    range: [MARGIN.top + plotHeight, MARGIN.top],
-    nice: true,
-  });
-  const xTicks = x.ticks(TICK_COUNT);
-  const yTicks = y.ticks(TICK_COUNT);
-  const [yMin, yMax] = y.domain();
-  const showZero = zeroLine && yMin < 0 && yMax > 0;
-
-  const emphasis = highlightKey !== null && points.some((point) => point.key === highlightKey);
-  const highlighted = emphasis ? points.find((point) => point.key === highlightKey) : undefined;
-  // The highlighted dot is drawn last so it sits on top.
-  const drawOrder = emphasis
-    ? [...points.filter((point) => point.key !== highlightKey), highlighted!]
-    : points;
-
-  const formatX = (value: number) => formatMeasure(value, xAxis.unit, { decimals: xAxis.decimals });
-  const formatY = (value: number) => formatMeasure(value, yAxis.unit, { decimals: yAxis.decimals });
+  const { scale: y, ticks: yTicks } = axisScale(
+    points.map((point) => point.y),
+    yAxis,
+    [MARGIN.top + plotHeight, MARGIN.top],
+  );
   // Tick labels stay short: no "poin" suffix (the axis title carries the unit).
   const tick = (value: number, axis: ScatterAxis) => {
     const decimals = Number.isInteger(value) ? 0 : 1;
@@ -108,6 +131,49 @@ export function ScatterPlot({
       ? formatNumber(value, decimals)
       : formatMeasure(value, axis.unit, { decimals, compact: true });
   };
+  // Left margin fits the longest y label (e.g. "Rp2.000 T"), so labels are never clipped.
+  const left = Math.max(
+    MIN_LEFT_MARGIN,
+    Math.ceil(Math.max(0, ...yTicks.map((value) => tick(value, yAxis).length)) * TICK_CHAR_WIDTH) +
+      TICK_GAP +
+      4,
+  );
+  const plotWidth = Math.max(0, width - left - MARGIN.right);
+  const { scale: x, ticks: xTicks } = axisScale(
+    points.map((point) => point.x),
+    xAxis,
+    [left, left + plotWidth],
+  );
+  const sizes = points.map((point) => point.size).filter((value): value is number => value !== undefined);
+  const maxSize = Math.max(0, ...sizes);
+  // Narrow plots get smaller bubbles, so 38 provinces do not cover each other.
+  const maxRadius = Math.min(
+    MAX_BUBBLE_RADIUS,
+    Math.max(MIN_MAX_BUBBLE_RADIUS, plotWidth / PLOT_WIDTH_PER_BUBBLE_PX),
+  );
+  const radiusScale = scaleSqrt<number>({ domain: [0, maxSize || 1], range: [0, maxRadius] });
+  const radiusOf = (point: ScatterDatum, highlighted: boolean) =>
+    size && point.size !== undefined
+      ? Math.max(MIN_BUBBLE_RADIUS, radiusScale(point.size))
+      : highlighted
+        ? HIGHLIGHT_RADIUS
+        : DOT_RADIUS;
+  const [yMin, yMax] = y.domain();
+  const showZero = zeroLine && yMin < 0 && yMax > 0;
+
+  const emphasis = highlightKey !== null && points.some((point) => point.key === highlightKey);
+  const highlighted = emphasis ? points.find((point) => point.key === highlightKey) : undefined;
+  // The highlighted dot is drawn last so it sits on top.
+  // Bubbles: biggest first, so small bubbles stay visible on top.
+  const bySize = size ? [...points].sort((a, b) => (b.size ?? 0) - (a.size ?? 0)) : points;
+  const drawOrder = emphasis
+    ? [...bySize.filter((point) => point.key !== highlightKey), highlighted!]
+    : bySize;
+  const formatSize = (value: number | undefined) =>
+    size && value !== undefined ? formatMeasure(value, size.unit, { decimals: size.decimals }) : "";
+
+  const formatX = (value: number) => formatMeasure(value, xAxis.unit, { decimals: xAxis.decimals });
+  const formatY = (value: number) => formatMeasure(value, yAxis.unit, { decimals: yAxis.decimals });
 
   function dotColor(key: string): string {
     if (!emphasis) return "var(--viz-1)";
@@ -156,8 +222,37 @@ export function ScatterPlot({
     dotRefs.current[next]?.focus();
   }
 
+  const legendSizes = sizes.length > 0 ? [Math.min(...sizes), maxSize] : [];
+
   return (
-    <div className="w-full">
+    <div className="flex w-full flex-col gap-2">
+      {size && legendSizes.length > 0 && (
+        // Size legend: smallest and largest bubble, so area is never read from color alone
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
+          aria-hidden
+        >
+          <span>Ukuran lingkaran: {size.label}</span>
+          {legendSizes.map((value) => {
+            const radius = Math.max(MIN_BUBBLE_RADIUS, radiusScale(value));
+            return (
+              <span key={value} className="flex items-center gap-1.5">
+                <svg width={radius * 2 + 2} height={radius * 2 + 2}>
+                  <circle
+                    cx={radius + 1}
+                    cy={radius + 1}
+                    r={radius}
+                    fill="none"
+                    stroke="var(--muted-foreground)"
+                    strokeWidth={1}
+                  />
+                </svg>
+                {formatSize(value)}
+              </span>
+            );
+          })}
+        </div>
+      )}
       <div ref={parentRef} className="relative w-full" style={{ height: HEIGHT }}>
         {width > 0 && points.length > 0 && (
           <svg
@@ -178,14 +273,14 @@ export function ScatterPlot({
               {yTicks.map((value) => (
                 <g key={`y${value}`}>
                   <line
-                    x1={MARGIN.left}
-                    x2={MARGIN.left + plotWidth}
+                    x1={left}
+                    x2={left + plotWidth}
                     y1={y(value)}
                     y2={y(value)}
                     stroke="var(--viz-grid)"
                   />
                   <text
-                    x={MARGIN.left - 8}
+                    x={left - TICK_GAP}
                     y={y(value)}
                     textAnchor="end"
                     dominantBaseline="central"
@@ -221,8 +316,8 @@ export function ScatterPlot({
               ))}
               {showZero && (
                 <line
-                  x1={MARGIN.left}
-                  x2={MARGIN.left + plotWidth}
+                  x1={left}
+                  x2={left + plotWidth}
                   y1={y(0)}
                   y2={y(0)}
                   stroke="var(--viz-axis)"
@@ -230,18 +325,18 @@ export function ScatterPlot({
                 />
               )}
               <line
-                x1={MARGIN.left}
-                x2={MARGIN.left + plotWidth}
+                x1={left}
+                x2={left + plotWidth}
                 y1={MARGIN.top + plotHeight}
                 y2={MARGIN.top + plotHeight}
                 stroke="var(--viz-axis)"
               />
               {/* Axis titles: y on top-left (horizontal, easier to read), x bottom-right */}
-              <text x={MARGIN.left} y={12} fontSize={FONT_SIZE} fontWeight={500} fill="var(--foreground)">
+              <text x={left} y={12} fontSize={FONT_SIZE} fontWeight={500} fill="var(--foreground)">
                 {`↑ ${yAxis.label}`}
               </text>
               <text
-                x={MARGIN.left + plotWidth}
+                x={left + plotWidth}
                 y={HEIGHT - 6}
                 textAnchor="end"
                 fontSize={FONT_SIZE}
@@ -265,7 +360,10 @@ export function ScatterPlot({
                   }}
                   tabIndex={index === activeIndex ? 0 : -1}
                   role="img"
-                  aria-label={`${point.label}: ${xAxis.label} ${formatX(point.x)}, ${yAxis.label} ${formatY(point.y)}`}
+                  aria-label={
+                    `${point.label}: ${xAxis.label} ${formatX(point.x)}, ${yAxis.label} ${formatY(point.y)}` +
+                    (size ? `, ${size.label} ${formatSize(point.size)}` : "")
+                  }
                   className="outline-none"
                   onFocus={() => {
                     setActiveIndex(index);
@@ -279,7 +377,7 @@ export function ScatterPlot({
                     <circle
                       cx={x(point.x)}
                       cy={y(point.y)}
-                      r={FOCUS_RADIUS}
+                      r={Math.max(FOCUS_RADIUS, radiusOf(point, isHighlighted) + 5)}
                       fill="none"
                       stroke="var(--ring)"
                       strokeWidth={2}
@@ -288,8 +386,9 @@ export function ScatterPlot({
                   <circle
                     cx={x(point.x)}
                     cy={y(point.y)}
-                    r={isHighlighted ? HIGHLIGHT_RADIUS : DOT_RADIUS}
+                    r={radiusOf(point, isHighlighted)}
                     fill={dotColor(point.key)}
+                    fillOpacity={size ? BUBBLE_OPACITY : 1}
                     stroke="var(--viz-surface)"
                     strokeWidth={RING_WIDTH}
                     opacity={dimmed ? DIMMED_OPACITY : 1}
@@ -303,10 +402,10 @@ export function ScatterPlot({
               <text
                 x={
                   x(highlighted.x) +
-                  (x(highlighted.x) > MARGIN.left + plotWidth * 0.7 ? -LABEL_OFFSET : LABEL_OFFSET)
+                  (x(highlighted.x) > left + plotWidth * 0.7 ? -LABEL_OFFSET : LABEL_OFFSET)
                 }
                 y={y(highlighted.y) - LABEL_OFFSET}
-                textAnchor={x(highlighted.x) > MARGIN.left + plotWidth * 0.7 ? "end" : "start"}
+                textAnchor={x(highlighted.x) > left + plotWidth * 0.7 ? "end" : "start"}
                 fontSize={FONT_SIZE}
                 fontWeight={600}
                 fill="var(--foreground)"
@@ -321,7 +420,7 @@ export function ScatterPlot({
 
             {/* Pointer layer: nearest-dot detection over the whole plot */}
             <rect
-              x={MARGIN.left}
+              x={left}
               y={MARGIN.top}
               width={plotWidth}
               height={plotHeight}
@@ -347,6 +446,12 @@ export function ScatterPlot({
             <p className="text-xs text-muted-foreground">
               {yAxis.label}: <span className="font-medium text-foreground">{formatY(tooltipData.y)}</span>
             </p>
+            {size && (
+              <p className="text-xs text-muted-foreground">
+                {size.label}:{" "}
+                <span className="font-medium text-foreground">{formatSize(tooltipData.size)}</span>
+              </p>
+            )}
           </TooltipWithBounds>
         )}
       </div>

@@ -46,13 +46,12 @@ test.describe("theme page /tema/pasar-kerja", () => {
     await expect(bar).toHaveCount(1);
   });
 
-  test("other themes show 'Segera hadir' cards with their questions", async ({ page }) => {
-    await page.goto("/tema/ekonomi-daerah");
-    await expect(page.locator("article")).toHaveCount(3);
-    await expect(page.locator("#r08")).toContainText(
-      "Provinsi mana yang menghasilkan padi terbanyak per penduduk?",
-    );
-    await expect(page.locator("#r08")).toContainText("Segera hadir");
+  test("no theme page shows 'Segera hadir' any more (R1–R13 have cards)", async ({ page }) => {
+    for (const slug of ["pasar-kerja", "kesejahteraan", "daya-beli", "ekonomi-daerah"]) {
+      await page.goto(`/tema/${slug}`);
+      await expect(page.locator("article").first()).toBeVisible();
+      await expect(page.getByText("Segera hadir")).toHaveCount(0);
+    }
   });
 
   // With Cache Components, notFound() inside a page streams the not-found UI with status 200

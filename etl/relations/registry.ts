@@ -9,6 +9,9 @@ import { buildR04 } from "./r04.ts";
 import { buildR05 } from "./r05.ts";
 import { buildR06 } from "./r06.ts";
 import { buildR07 } from "./r07.ts";
+import { buildR08 } from "./r08.ts";
+import { buildR09 } from "./r09.ts";
+import { buildR10 } from "./r10.ts";
 import { buildR11 } from "./r11.ts";
 import { buildR12 } from "./r12.ts";
 import { buildR13 } from "./r13.ts";
@@ -100,7 +103,8 @@ export const RELATIONS: readonly RelationDefinition[] = [
     title: "Produksi Padi dan Penduduk",
     question: "Provinsi mana yang menghasilkan padi terbanyak per penduduk?",
     scope: "province",
-    indicators: ["rice_production_annual", "rice_production_monthly", "grdp", "population"],
+    indicators: ["rice_production_annual", "rice_production_monthly", "population"],
+    build: buildR08,
   },
   {
     id: "r09",
@@ -108,7 +112,8 @@ export const RELATIONS: readonly RelationDefinition[] = [
     title: "Pariwisata dan Ekonomi Daerah",
     question: "Apakah provinsi yang lebih banyak dikunjungi wisatawan cenderung punya ekonomi lebih besar?",
     scope: "province",
-    indicators: ["hotel_occupancy", "domestic_trips", "grdp"],
+    indicators: ["domestic_trips", "grdp", "hotel_occupancy"],
+    build: buildR09,
   },
   {
     id: "r10",
@@ -116,7 +121,8 @@ export const RELATIONS: readonly RelationDefinition[] = [
     title: "Kemakmuran antar Provinsi",
     question: "Seberapa jauh beda PDRB per kapita antar provinsi?",
     scope: "province",
-    indicators: ["grdp", "grdp_per_capita", "population"],
+    indicators: ["grdp_per_capita"],
+    build: buildR10,
   },
   {
     id: "r11",

@@ -11,6 +11,9 @@ import { R04Card } from "./r04-card";
 import { R05Card } from "./r05-card";
 import { R06Card } from "./r06-card";
 import { R07Card } from "./r07-card";
+import { R08Card } from "./r08-card";
+import { R09Card } from "./r09-card";
+import { R10Card } from "./r10-card";
 import { R11Card } from "./r11-card";
 import { R12Card } from "./r12-card";
 import { R13Card } from "./r13-card";
@@ -26,6 +29,9 @@ const CARDS: Partial<Record<RelationId, ComponentType<CardProps>>> = {
   r05: R05Card,
   r06: R06Card,
   r07: R07Card,
+  r08: R08Card,
+  r09: R09Card,
+  r10: R10Card,
   r11: R11Card,
   r12: R12Card,
   r13: R13Card,
@@ -41,6 +47,10 @@ const SPANS: Partial<Record<RelationId, string>> = {
   r04: "col-span-12",
   r05: "col-span-12",
   r07: "col-span-12",
+  // R8 and R10 are 38-row rankings; R9 sits between them, so all three take the full width.
+  r08: "col-span-12",
+  r09: "col-span-12",
+  r10: "col-span-12",
   r02: "col-span-12 xl:col-span-6",
   r12: "col-span-12 xl:col-span-6",
   r13: "col-span-12",

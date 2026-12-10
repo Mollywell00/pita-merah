@@ -294,3 +294,67 @@ export function answerR07(input: {
   if (!national) parts.push("Harga beras hanya tersedia untuk tingkat nasional.");
   return parts.join(" ");
 }
+
+// --- Tahap 2d: ekonomi daerah --------------------------------------------------------------------
+
+type RankedValue = { code: string; name: string; value: number };
+
+/** 1-based rank of a code in a list sorted from the highest value, or null. */
+export function rankOf(values: readonly RankedValue[], code: string): number | null {
+  const sorted = [...values].sort((a, b) => b.value - a.value);
+  const index = sorted.findIndex((item) => item.code === code);
+  return index < 0 ? null : index + 1;
+}
+
+type RankingInput = {
+  year: string;
+  provinces: readonly RankedValue[];
+  national: number | null;
+  /** Selected province code, or null for national. */
+  selected: string | null;
+  selectedName: string;
+};
+
+function selectedSentence(input: RankingInput, format: (value: number) => string): string | null {
+  if (!input.selected) return null;
+  const item = input.provinces.find((province) => province.code === input.selected);
+  if (!item) return `Data ${input.selectedName} untuk ${input.year} tidak tersedia.`;
+  return `${item.name}: ${format(item.value)}, peringkat ${rankOf(input.provinces, item.code)} dari ${input.provinces.length} provinsi.`;
+}
+
+/** R8: highest and lowest rice production per person, the national value, and the selected province. */
+export function answerR08(input: RankingInput): string {
+  const kg = (value: number) => `${formatNumber(value, 1)} kg per orang`;
+  if (input.provinces.length < 2) return `Data produksi padi per penduduk ${input.year} belum lengkap.`;
+  const sorted = [...input.provinces].sort((a, b) => b.value - a.value);
+  const parts = [
+    `Pada ${input.year}, ${sorted[0].name} menghasilkan padi terbanyak per penduduk: ${kg(sorted[0].value)}. ` +
+      `Terendah ${sorted.at(-1)!.name}: ${kg(sorted.at(-1)!.value)}.`,
+  ];
+  if (input.national !== null) parts.push(`Angka nasional: ${kg(input.national)}.`);
+  const selected = selectedSentence(input, kg);
+  if (selected) parts.push(selected);
+  return parts.join(" ");
+}
+
+/** R10: the gap between the highest and the lowest GRDP per capita, and the selected province. */
+export function answerR10(input: RankingInput): string {
+  if (input.provinces.length < 2) return `Data PDRB per kapita ${input.year} belum lengkap.`;
+  const sorted = [...input.provinces].sort((a, b) => b.value - a.value);
+  const highest = sorted[0];
+  const lowest = sorted.at(-1)!;
+  const parts = [
+    `Pada ${input.year}, PDRB per kapita tertinggi ada di ${highest.name} (${formatRupiahCompact(highest.value)}), ` +
+      `sekitar ${formatNumber(highest.value / lowest.value, 1)} kali provinsi terendah, ${lowest.name} ` +
+      `(${formatRupiahCompact(lowest.value)}).`,
+  ];
+  if (input.national !== null) parts.push(`Angka nasional: ${formatRupiahCompact(input.national)}.`);
+  const selected = selectedSentence(input, (value) => {
+    const share = input.national
+      ? ` (${formatPercent((value / input.national) * 100, 0)} dari angka nasional)`
+      : "";
+    return `${formatRupiahCompact(value)}${share}`;
+  });
+  if (selected) parts.push(selected);
+  return parts.join(" ");
+}

@@ -58,6 +58,7 @@ test.describe("accessibility (axe)", () => {
     "/tema/pasar-kerja",
     "/tema/kesejahteraan",
     "/tema/daya-beli",
+    "/tema/ekonomi-daerah",
   ]) {
     for (const scheme of ["light", "dark"] as const) {
       test(`${path} has no WCAG A/AA violations (${scheme})`, async ({ page }) => {

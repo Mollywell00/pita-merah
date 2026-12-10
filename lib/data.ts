@@ -4,6 +4,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { RELATIONS } from "../etl/relations/registry.ts";
 import {
   type IndicatorData,
   IndicatorFileSchema,
@@ -12,6 +13,7 @@ import {
   type RelationData,
   RelationFileSchema,
 } from "./data-schema.ts";
+import { type CatalogRow, buildCatalog } from "./indicator-catalog.ts";
 
 const PROCESSED_DIR = join(process.cwd(), "data", "processed");
 
@@ -31,4 +33,21 @@ export function getIndicator(id: string): IndicatorData {
 
 export function getRelation(id: RelationData["id"]): RelationData {
   return RelationFileSchema.parse(readJson(join("relations", `${id}.json`)));
+}
+
+/** All indicators with cadence, newest period, BPS update date, and the relations that use them. */
+export function getIndicatorCatalog(): CatalogRow[] {
+  const meta = getMeta();
+  return buildCatalog(
+    meta.indicators.map(({ id, title, source, latestPeriod, releasedAt, fetchedAt }) => ({
+      id,
+      title,
+      bpsVar: source.bpsVar,
+      latestPeriod,
+      releasedAt,
+      fetchedAt,
+    })),
+    (id) => [...new Set(getIndicator(id).observations.map((observation) => observation.period))],
+    RELATIONS,
+  );
 }

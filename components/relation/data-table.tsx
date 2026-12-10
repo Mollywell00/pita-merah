@@ -6,11 +6,25 @@ import { cn } from "@/lib/utils";
 export type TableColumn = { key: string; label: string; numeric?: boolean };
 export type TableRow = { key: string; cells: Record<string, string | null> };
 
-type DataTableProps = { caption: string; columns: readonly TableColumn[]; rows: readonly TableRow[] };
+type DataTableProps = {
+  caption: string;
+  columns: readonly TableColumn[];
+  rows: readonly TableRow[];
+  /**
+   * For a wide table that scrolls sideways on small screens: the scroll box becomes a named,
+   * focusable region, so keyboard users can scroll it (WCAG 2.1.1).
+   */
+  scrollLabel?: string;
+};
 
-export function DataTable({ caption, columns, rows }: DataTableProps) {
+export function DataTable({ caption, columns, rows, scrollLabel }: DataTableProps) {
+  const scrollProps =
+    scrollLabel === undefined ? {} : { role: "region", "aria-label": scrollLabel, tabIndex: 0 as const };
   return (
-    <div className="overflow-x-auto">
+    <div
+      {...scrollProps}
+      className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>

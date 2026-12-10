@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark mode is driven by the "dark" class on <html> (see components/theme/theme-script.tsx). */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* shadcn/ui semantic tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Data-visualization tokens (PERATURAN-PROYEK.md § 7.1) */
+  --color-viz-surface: var(--viz-surface);
+  --color-viz-grid: var(--viz-grid);
+  --color-viz-axis: var(--viz-axis);
+  --color-viz-accent: var(--viz-accent);
+  --color-viz-muted: var(--viz-muted);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
+  --color-viz-5: var(--viz-5);
+  --color-viz-6: var(--viz-6);
+  --color-viz-7: var(--viz-7);
+  --color-viz-8: var(--viz-8);
+  --color-status-good: var(--status-good);
+  --color-status-warning: var(--status-warning);
+  --color-status-serious: var(--status-serious);
+  --color-status-critical: var(--status-critical);
+  --color-brand: var(--brand);
+
+  /* Typography (PERATURAN-PROYEK.md § 7.2) */
+  --font-sans: var(--font-plex-sans), system-ui, "Segoe UI", sans-serif;
+  --text-display: 3rem;
+  --text-display--line-height: 1.1;
+  --text-heading: 2rem;
+  --text-heading--line-height: 1.2;
+  --text-card-title: 1.25rem;
+  --text-card-title--line-height: 1.4;
+
+  /* Layout: 12-column grid, max width 1440 px (PERATURAN-PROYEK.md § 7.3) -> max-w-page */
+  --container-page: 90rem;
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+
+  --background: #f9f9f9;
+  --foreground: #191919;
+  --card: #ffffff;
+  --card-foreground: #191919;
+  --popover: #ffffff;
+  --popover-foreground: #191919;
+  --primary: #1b64be;
+  --primary-foreground: #ffffff;
+  --secondary: #efefef;
+  --secondary-foreground: #191919;
+  --muted: #efefef;
+  --muted-foreground: #666666;
+  --accent: #efefef;
+  --accent-foreground: #191919;
+  --destructive: #dc3c3d;
+  --border: rgba(11, 11, 11, 0.1);
+  --input: rgba(11, 11, 11, 0.16);
+  --ring: #257de0;
+
+  --viz-surface: #ffffff;
+  --viz-grid: #e7e7e7;
+  --viz-axis: #c2c2c2;
+  --viz-accent: #257de0;
+  --viz-muted: #949494;
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-4: #f2a600;
+  --viz-5: #ee7fac;
+  --viz-6: #008a17;
+  --viz-7: #6a4ce2;
+  --viz-8: #ec4647;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+
+  /* Brand red: logo and branding only, never in charts */
+  --brand: #c8102e;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b0b0b;
+  --foreground: #efefef;
+  --card: #191919;
+  --card-foreground: #efefef;
+  --popover: #191919;
+  --popover-foreground: #efefef;
+  --primary: #338ced;
+  --primary-foreground: #0b0b0b;
+  --secondary: #262626;
+  --secondary-foreground: #efefef;
+  --muted: #262626;
+  --muted-foreground: #9c9c9c;
+  --accent: #262626;
+  --accent-foreground: #efefef;
+  --destructive: #eb6263;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #338ced;
+
+  --viz-surface: #191919;
+  --viz-grid: #303030;
+  --viz-axis: #474747;
+  --viz-accent: #338ced;
+  --viz-muted: #6e6e6e;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-4: #d28e05;
+  --viz-5: #e24d8b;
+  --viz-6: #0aac23;
+  --viz-7: #9887ef;
+  --viz-8: #eb6263;
+
+  --brand: #ef4d5f;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Aligned digits for tables and axis ticks only (PERATURAN-PROYEK.md § 7.2) */
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,76 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTransition } from "react";
+import { NATIONAL, PROVINCES } from "@/etl/config/regions";
+import { DEFAULT_FILTERS, type GlobalFilters, readFilters, writeFilters } from "@/lib/filters";
+import { FilterCombobox, type FilterOption } from "./filter-combobox";
+
+const LATEST = "latest";
+
+const REGION_OPTIONS: readonly FilterOption[] = [
+  { value: NATIONAL.code, label: `${NATIONAL.name} (nasional)` },
+  ...PROVINCES.map((province) => ({ value: province.code, label: province.name })),
+];
+
+function yearOptions(years: readonly string[]): FilterOption[] {
+  return [{ value: LATEST, label: "Terbaru" }, ...years.map((year) => ({ value: year, label: year }))];
+}
+
+type GlobalFiltersViewProps = {
+  filters: GlobalFilters;
+  years: readonly string[];
+  onChange?: (filters: GlobalFilters) => void;
+  disabled?: boolean;
+};
+
+/** Province and period filters. Without onChange it renders the static fallback. */
+export function GlobalFiltersView({ filters, years, onChange, disabled = false }: GlobalFiltersViewProps) {
+  return (
+    <div role="group" aria-label="Filter global" className="flex flex-wrap items-center gap-2">
+      <FilterCombobox
+        label="Provinsi"
+        value={filters.region}
+        options={REGION_OPTIONS}
+        onChange={(region) => onChange?.({ ...filters, region })}
+        searchPlaceholder="Cari provinsi…"
+        disabled={disabled}
+        className="w-full sm:w-64"
+      />
+      <FilterCombobox
+        label="Periode"
+        value={filters.year ?? LATEST}
+        options={yearOptions(years)}
+        onChange={(year) => onChange?.({ ...filters, year: year === LATEST ? null : year })}
+        searchPlaceholder="Cari tahun…"
+        disabled={disabled}
+        className="w-full sm:w-44"
+      />
+    </div>
+  );
+}
+
+/** Reads and writes the filters in the URL. Wrap it in <Suspense> with GlobalFiltersView as fallback. */
+export function GlobalFiltersControl({ years }: { years: readonly string[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [pending, startTransition] = useTransition();
+  const filters = readFilters(searchParams, years);
+
+  function change(next: GlobalFilters) {
+    const query = writeFilters(searchParams.toString(), next);
+    startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
+  }
+
+  return (
+    <div aria-busy={pending}>
+      <GlobalFiltersView filters={filters} years={years} onChange={change} />
+    </div>
+  );
+}
+
+/** Static version for the <Suspense> fallback: shows the defaults, not clickable. */
+export function GlobalFiltersFallback({ years }: { years: readonly string[] }) {
+  return <GlobalFiltersView filters={DEFAULT_FILTERS} years={years} disabled />;
+}

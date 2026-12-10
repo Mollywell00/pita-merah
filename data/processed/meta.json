@@ -1,0 +1,347 @@
+{
+  "generatedAt": "2026-12-10T02:53:55.154Z",
+  "indicators": [
+    {
+      "id": "avg_wage",
+      "title": "Rata-rata upah/gaji bersih sebulan buruh",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 583
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-15",
+      "latestPeriod": "2026-02",
+      "observationCount": 273
+    },
+    {
+      "id": "avg_wage_by_education",
+      "title": "Rata-rata upah/gaji bersih sebulan menurut pendidikan",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 575
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-15",
+      "latestPeriod": "2026-02",
+      "observationCount": 63
+    },
+    {
+      "id": "cpi",
+      "title": "Indeks harga konsumen (2022=100)",
+      "unit": "index",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2261
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-11",
+      "observationCount": 1365
+    },
+    {
+      "id": "dependency_ratio",
+      "title": "Rasio ketergantungan (SUPAS)",
+      "unit": "ratio",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2782
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-13",
+      "latestPeriod": "2025",
+      "observationCount": 39
+    },
+    {
+      "id": "domestic_trips",
+      "title": "Perjalanan wisatawan nusantara menurut provinsi tujuan",
+      "unit": "trip",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2201
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-10",
+      "observationCount": 3939
+    },
+    {
+      "id": "farmer_terms_of_trade",
+      "title": "Nilai tukar petani (2018=100)",
+      "unit": "index",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 1741
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-11",
+      "observationCount": 3978
+    },
+    {
+      "id": "food_inflation_mtm",
+      "title": "Inflasi bulanan kelompok makanan, minuman, dan tembakau",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2293
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-11",
+      "observationCount": 1365
+    },
+    {
+      "id": "grdp",
+      "title": "Produk domestik regional bruto",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 286
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-02-19",
+      "latestPeriod": "2025",
+      "observationCount": 1248
+    },
+    {
+      "id": "grdp_growth",
+      "title": "Laju pertumbuhan PDRB (harga konstan 2010)",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 291
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-02-19",
+      "latestPeriod": "2025",
+      "observationCount": 585
+    },
+    {
+      "id": "grdp_per_capita",
+      "title": "PDRB per kapita",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 288
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-02-19",
+      "latestPeriod": "2025",
+      "observationCount": 624
+    },
+    {
+      "id": "hdi",
+      "title": "Indeks pembangunan manusia",
+      "unit": "index",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 494
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2025-05-15",
+      "latestPeriod": "2024",
+      "observationCount": 585
+    },
+    {
+      "id": "hotel_occupancy",
+      "title": "Tingkat penghunian kamar hotel bintang",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 643
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-05-05",
+      "latestPeriod": "2025",
+      "observationCount": 429
+    },
+    {
+      "id": "inflation_yoy",
+      "title": "Inflasi tahunan (y-on-y)",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2263
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-11",
+      "observationCount": 1365
+    },
+    {
+      "id": "labor_force_participation",
+      "title": "Tingkat partisipasi angkatan kerja",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2396
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-16",
+      "latestPeriod": "2026-02",
+      "observationCount": 429
+    },
+    {
+      "id": "mean_years_schooling",
+      "title": "Rata-rata lama sekolah penduduk 15 tahun ke atas",
+      "unit": "year",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 1429
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-08",
+      "latestPeriod": "2026",
+      "observationCount": 468
+    },
+    {
+      "id": "population",
+      "title": "Jumlah penduduk (turunan dari PDRB ÷ PDRB per kapita)",
+      "unit": "person",
+      "source": {
+        "name": "BPS",
+        "bpsVar": null,
+        "derivedFrom": [
+          "grdp",
+          "grdp_per_capita"
+        ]
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-02-19",
+      "latestPeriod": "2025",
+      "observationCount": 624
+    },
+    {
+      "id": "population_by_age",
+      "title": "Jumlah penduduk menurut kelompok umur dan jenis kelamin",
+      "unit": "person",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2777
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-13",
+      "latestPeriod": "2025",
+      "observationCount": 51
+    },
+    {
+      "id": "poverty_line_food",
+      "title": "Garis kemiskinan makanan",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 505
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-08-05",
+      "latestPeriod": "2026-03",
+      "observationCount": 858
+    },
+    {
+      "id": "poverty_line_nonfood",
+      "title": "Garis kemiskinan non-makanan",
+      "unit": "rupiah",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 506
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-08-05",
+      "latestPeriod": "2026-03",
+      "observationCount": 858
+    },
+    {
+      "id": "poverty_rate",
+      "title": "Persentase penduduk miskin",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 192
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-08-05",
+      "latestPeriod": "2026-03",
+      "observationCount": 2574
+    },
+    {
+      "id": "rice_price_mill",
+      "title": "Rata-rata harga beras di penggilingan",
+      "unit": "rupiah_per_kg",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2277
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-01-05",
+      "latestPeriod": "2025-12",
+      "observationCount": 96
+    },
+    {
+      "id": "rice_production_annual",
+      "title": "Produksi padi",
+      "unit": "ton",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 1498
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-07-30",
+      "latestPeriod": "2024",
+      "observationCount": 273
+    },
+    {
+      "id": "rice_production_monthly",
+      "title": "Produksi padi bulanan",
+      "unit": "ton",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 2506
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-12-01",
+      "latestPeriod": "2026-12",
+      "observationCount": 1014
+    },
+    {
+      "id": "unemployed_by_education",
+      "title": "Jumlah pengangguran terbuka menurut pendidikan",
+      "unit": "person",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 674
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-02-24",
+      "latestPeriod": "2025-08",
+      "observationCount": 198
+    },
+    {
+      "id": "unemployment_rate",
+      "title": "Tingkat pengangguran terbuka",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 543
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-11-06",
+      "latestPeriod": "2026-08",
+      "observationCount": 936
+    },
+    {
+      "id": "unemployment_rate_by_education",
+      "title": "Tingkat pengangguran terbuka menurut pendidikan",
+      "unit": "percent",
+      "source": {
+        "name": "BPS",
+        "bpsVar": 1179
+      },
+      "fetchedAt": "2026-12-10T02:52:27.364Z",
+      "releasedAt": "2026-01-30",
+      "latestPeriod": "2025",
+      "observationCount": 66
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "status": "OK",
+  "data-availability": "available",
+  "last_update": "2026-07-13 04:03:05",
+  "subject": [
+    {
+      "val": 519,
+      "label": "Kependudukan dan Migrasi"
+    }
+  ],
+  "var": [
+    {
+      "val": 2782,
+      "label": "Rasio Ketergantungan Menurut Provinsi, Hasil SUPAS",
+      "unit": null,
+      "subj": "Kependudukan",
+      "def": "",
+      "decimal": 2,
+      "note": "<p>Sumber :<br /><br />Badan Pusat Statistik<br /><br />Keterangan :<br /><br />Hasil Survei Penduduk Antar Sensus 2025<br /></p>"
+    }
+  ],
+  "turvar": [
+    {
+      "val": "0",
+      "label": "Tidak ada"
+    }
+  ],
+  "labelvervar": "38 Provinsi",
+  "vervar": [
+    {
+      "val": 1100,
+      "label": "ACEH"
+    },
+    {
+      "val": 1200,
+      "label": "SUMATERA UTARA"
+    },
+    {
+      "val": 1300,
+      "label": "SUMATERA BARAT"
+    },
+    {
+      "val": 1400,
+      "label": "RIAU"
+    },
+    {
+      "val": 1500,
+      "label": "JAMBI"
+    },
+    {
+      "val": 1600,
+      "label": "SUMATERA SELATAN"
+    },
+    {
+      "val": 1700,
+      "label": "BENGKULU"
+    },
+    {
+      "val": 1800,
+      "label": "LAMPUNG"
+    },
+    {
+      "val": 1900,
+      "label": "KEP. BANGKA BELITUNG"
+    },
+    {
+      "val": 2100,
+      "label": "KEP. RIAU"
+    },
+    {
+      "val": 3100,
+      "label": "DKI JAKARTA"
+    },
+    {
+      "val": 3200,
+      "label": "JAWA BARAT"
+    },
+    {
+      "val": 3300,
+      "label": "JAWA TENGAH"
+    },
+    {
+      "val": 3400,
+      "label": "DI YOGYAKARTA"
+    },
+    {
+      "val": 3500,
+      "label": "JAWA TIMUR"
+    },
+    {
+      "val": 3600,
+      "label": "BANTEN"
+    },
+    {
+      "val": 5100,
+      "label": "BALI"
+    },
+    {
+      "val": 5200,
+      "label": "NUSA TENGGARA BARAT"
+    },
+    {
+      "val": 5300,
+      "label": "NUSA TENGGARA TIMUR"
+    },
+    {
+      "val": 6100,
+      "label": "KALIMANTAN BARAT"
+    },
+    {
+      "val": 6200,
+      "label": "KALIMANTAN TENGAH"
+    },
+    {
+      "val": 6300,
+      "label": "KALIMANTAN SELATAN"
+    },
+    {
+      "val": 6400,
+      "label": "KALIMANTAN TIMUR"
+    },
+    {
+      "val": 6500,
+      "label": "KALIMANTAN UTARA"
+    },
+    {
+      "val": 7100,
+      "label": "SULAWESI UTARA"
+    },
+    {
+      "val": 7200,
+      "label": "SULAWESI TENGAH"
+    },
+    {
+      "val": 7300,
+      "label": "SULAWESI SELATAN"
+    },
+    {
+      "val": 7400,
+      "label": "SULAWESI TENGGARA"
+    },
+    {
+      "val": 7500,
+      "label": "GORONTALO"
+    },
+    {
+      "val": 7600,
+      "label": "SULAWESI BARAT"
+    },
+    {
+      "val": 8100,
+      "label": "MALUKU"
+    },
+    {
+      "val": 8200,
+      "label": "MALUKU UTARA"
+    },
+    {
+      "val": 9100,
+      "label": "PAPUA BARAT"
+    },
+    {
+      "val": 9200,
+      "label": "PAPUA BARAT DAYA"
+    },
+    {
+      "val": 9400,
+      "label": "PAPUA"
+    },
+    {
+      "val": 9500,
+      "label": "PAPUA SELATAN"
+    },
+    {
+      "val": 9600,
+      "label": "PAPUA TENGAH"
+    },
+    {
+      "val": 9700,
+      "label": "PAPUA PEGUNUNGAN"
+    },
+    {
+      "val": 9999,
+      "label": "INDONESIA"
+    }
+  ],
+  "tahun": [
+    {
+      "val": 125,
+      "label": "2025"
+    }
+  ],
+  "turtahun": [
+    {
+      "val": 0,
+      "label": "Tahun"
+    }
+  ],
+  "datacontent": {
+    "1100278201250": 47.75,
+    "1200278201250": 48.76,
+    "1300278201250": 47.59,
+    "1400278201250": 45.58,
+    "1500278201250": 45.24,
+    "1600278201250": 47.21,
+    "1700278201250": 45.46,
+    "1800278201250": 46.79,
+    "1900278201250": 43.15,
+    "2100278201250": 43.64,
+    "3100278201250": 40.34,
+    "3200278201250": 43.38,
+    "3300278201250": 44.96,
+    "3400278201250": 46.41,
+    "3500278201250": 44.35,
+    "3600278201250": 42.6,
+    "5100278201250": 43.82,
+    "5200278201250": 48.77,
+    "5300278201250": 54.92,
+    "6100278201250": 44.93,
+    "6200278201250": 42.62,
+    "6300278201250": 47.17,
+    "6400278201250": 40.19,
+    "6500278201250": 41.8,
+    "7100278201250": 45.95,
+    "7200278201250": 46.6,
+    "7300278201250": 44.87,
+    "7400278201250": 48.75,
+    "7500278201250": 43.89,
+    "7600278201250": 49.12,
+    "8100278201250": 45.76,
+    "8200278201250": 46.21,
+    "9100278201250": 43.02,
+    "9200278201250": 43.16,
+    "9400278201250": 58.83,
+    "9500278201250": 75.4,
+    "9600278201250": 41.79,
+    "9700278201250": 35.83,
+    "9999278201250": 45.05
+  },
+  "related": null
+}

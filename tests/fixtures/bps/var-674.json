@@ -1,0 +1,130 @@
+{
+  "status": "OK",
+  "data-availability": "available",
+  "last_update": "2026-02-24 13:24:31",
+  "subject": [
+    {
+      "val": 520,
+      "label": "Tenaga Kerja"
+    }
+  ],
+  "var": [
+    {
+      "val": 674,
+      "label": "Pengangguran Terbuka Menurut Pendidikan Tertinggi yang Ditamatkan",
+      "unit": "Orang",
+      "subj": "Tenaga Kerja",
+      "def": "",
+      "decimal": 0,
+      "note": "<p>Data 2011-2013 menggunakan Backcast dari Penimbang Proyeksi Komponen\t\n1986-1998, penghitungan tanpa data Provinsi Timor Timor\t\nPada tahun 1995, Sakernas tidak dilaksanakan\t\nPada tahun 2000, tanpa Maluku\t\nSumber: Survei Angkatan Kerja Nasional (Sakernas)</p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p><p><br /></p>"
+    }
+  ],
+  "turvar": [
+    {
+      "val": "0",
+      "label": "Tidak ada"
+    }
+  ],
+  "labelvervar": "Pendidikan Tertinggi Yang Ditamatkan + Total",
+  "vervar": [
+    {
+      "val": 1,
+      "label": "Tidak/belum pernah sekolah"
+    },
+    {
+      "val": 2,
+      "label": "Tidak/belum tamat SD"
+    },
+    {
+      "val": 3,
+      "label": "SD"
+    },
+    {
+      "val": 4,
+      "label": "SLTP"
+    },
+    {
+      "val": 5,
+      "label": "SLTA Umum/SMU"
+    },
+    {
+      "val": 6,
+      "label": "SLTA Kejuruan/SMK"
+    },
+    {
+      "val": 7,
+      "label": "Akademi/Diploma"
+    },
+    {
+      "val": 8,
+      "label": "Universitas"
+    },
+    {
+      "val": 9,
+      "label": "Total"
+    }
+  ],
+  "tahun": [
+    {
+      "val": 124,
+      "label": "2024"
+    },
+    {
+      "val": 125,
+      "label": "2025"
+    }
+  ],
+  "turtahun": [
+    {
+      "val": 189,
+      "label": "Februari"
+    },
+    {
+      "val": 190,
+      "label": "Agustus"
+    },
+    {
+      "val": 191,
+      "label": "Tahunan"
+    }
+  ],
+  "datacontent": {
+    "16740124189": 13598,
+    "16740124190": 12651,
+    "16740125189": 47351,
+    "16740125190": 41217,
+    "26740124189": 394364,
+    "26740124190": 361769,
+    "26740125189": 317796,
+    "26740125190": 357939,
+    "36740124189": 857486,
+    "36740124190": 853738,
+    "36740125189": 878512,
+    "36740125190": 802284,
+    "46740124189": 1154255,
+    "46740124190": 1091015,
+    "46740125189": 1179187,
+    "46740125190": 991984,
+    "56740124189": 2107781,
+    "56740124190": 2293359,
+    "56740125189": 2038893,
+    "56740125190": 2293563,
+    "66740124189": 1621672,
+    "66740124190": 1840162,
+    "66740125189": 1628517,
+    "66740125190": 1923756,
+    "76740124189": 173846,
+    "76740124190": 170527,
+    "76740125189": 177399,
+    "76740125190": 146324,
+    "86740124189": 871860,
+    "86740124190": 842378,
+    "86740125189": 1010652,
+    "86740125190": 904440,
+    "96740124189": 7194862,
+    "96740124190": 7465599,
+    "96740125189": 7278307,
+    "96740125190": 7461507
+  },
+  "related": null
+}

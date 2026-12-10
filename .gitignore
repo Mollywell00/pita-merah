@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+
+# environment files (secrets) - keep only the template
+.env*
+!.env.example
+
+# raw BPS responses (local cache, re-fetched by ETL)
+data/raw/
+
+# test output
+coverage/
+playwright-report/
+test-results/
+
+# Vercel
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# logs
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# all markdown files (owner's decision)
+*.md

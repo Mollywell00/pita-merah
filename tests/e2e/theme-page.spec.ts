@@ -47,10 +47,12 @@ test.describe("theme page /tema/pasar-kerja", () => {
   });
 
   test("other themes show 'Segera hadir' cards with their questions", async ({ page }) => {
-    await page.goto("/tema/daya-beli");
+    await page.goto("/tema/ekonomi-daerah");
     await expect(page.locator("article")).toHaveCount(3);
-    await expect(page.locator("#r04")).toContainText("Apakah upah naik lebih cepat dari harga?");
-    await expect(page.locator("#r04")).toContainText("Segera hadir");
+    await expect(page.locator("#r08")).toContainText(
+      "Provinsi mana yang menghasilkan padi terbanyak per penduduk?",
+    );
+    await expect(page.locator("#r08")).toContainText("Segera hadir");
   });
 
   // With Cache Components, notFound() inside a page streams the not-found UI with status 200

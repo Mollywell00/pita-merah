@@ -175,13 +175,16 @@ describe("data/processed/relations", () => {
     ? readdirSync(RELATIONS_DIR).filter((n) => n.endsWith(".json"))
     : [];
 
-  it("has the files of Tahap 2a and 2b", () => {
+  it("has the files of Tahap 2a, 2b, and 2c", () => {
     expect(files).toEqual(
       expect.arrayContaining([
         "r01.json",
         "r02.json",
         "r03.json",
+        "r04.json",
+        "r05.json",
         "r06.json",
+        "r07.json",
         "r11.json",
         "r12.json",
         "r13.json",

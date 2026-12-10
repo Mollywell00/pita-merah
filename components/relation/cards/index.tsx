@@ -7,7 +7,10 @@ import { type GlobalFilters, readFilters } from "@/lib/filters";
 import { R01Card } from "./r01-card";
 import { R02Card } from "./r02-card";
 import { R03Card } from "./r03-card";
+import { R04Card } from "./r04-card";
+import { R05Card } from "./r05-card";
 import { R06Card } from "./r06-card";
+import { R07Card } from "./r07-card";
 import { R11Card } from "./r11-card";
 import { R12Card } from "./r12-card";
 import { R13Card } from "./r13-card";
@@ -19,7 +22,10 @@ const CARDS: Partial<Record<RelationId, ComponentType<CardProps>>> = {
   r01: R01Card,
   r02: R02Card,
   r03: R03Card,
+  r04: R04Card,
+  r05: R05Card,
   r06: R06Card,
+  r07: R07Card,
   r11: R11Card,
   r12: R12Card,
   r13: R13Card,
@@ -31,6 +37,10 @@ const SPANS: Partial<Record<RelationId, string>> = {
   r03: "col-span-12 xl:col-span-6",
   r06: "col-span-12 xl:col-span-6",
   r11: "col-span-12 xl:col-span-6",
+  // R5 is a tall 39-row chart, so R4 and R7 also take the full width (visual order = DOM order).
+  r04: "col-span-12",
+  r05: "col-span-12",
+  r07: "col-span-12",
   r02: "col-span-12 xl:col-span-6",
   r12: "col-span-12 xl:col-span-6",
   r13: "col-span-12",

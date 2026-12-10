@@ -80,18 +80,20 @@ export function R03Card({ filters, className }: { filters: GlobalFilters; classN
           <figure className="flex flex-col gap-2">
             <figcaption className="text-sm font-medium">Penduduk miskin (%), {name}</figcaption>
             <LineChart
-              data={rows
-                .filter((row) => row.period.endsWith("-03") || row.period.endsWith("-09"))
-                .map((row) => ({
-                  period: row.period,
-                  value: row.values.poverty ?? null,
-                }))}
-              seriesLabel="Penduduk miskin"
+              series={[
+                {
+                  key: "poverty",
+                  label: "Penduduk miskin",
+                  color: "var(--viz-1)",
+                  data: rows
+                    .filter((row) => row.period.endsWith("-03") || row.period.endsWith("-09"))
+                    .map((row) => ({ period: row.period, value: row.values.poverty ?? null })),
+                },
+              ]}
               unit="percent"
               decimals={DECIMALS}
               timeDomain={timeDomain}
               cadenceMonths={CADENCE_MONTHS}
-              color="var(--viz-1)"
               title={`Persentase penduduk miskin ${name}`}
               description={`Grafik garis persentase penduduk miskin ${name}, Maret dan September, ${range(poverty)}.`}
             />
@@ -99,18 +101,20 @@ export function R03Card({ filters, className }: { filters: GlobalFilters; classN
           <figure className="flex flex-col gap-2">
             <figcaption className="text-sm font-medium">Pengangguran terbuka (%), {name}</figcaption>
             <LineChart
-              data={rows
-                .filter((row) => row.period.endsWith("-02") || row.period.endsWith("-08"))
-                .map((row) => ({
-                  period: row.period,
-                  value: row.values.unemployment ?? null,
-                }))}
-              seriesLabel="Pengangguran terbuka"
+              series={[
+                {
+                  key: "unemployment",
+                  label: "Pengangguran terbuka",
+                  color: "var(--viz-1)",
+                  data: rows
+                    .filter((row) => row.period.endsWith("-02") || row.period.endsWith("-08"))
+                    .map((row) => ({ period: row.period, value: row.values.unemployment ?? null })),
+                },
+              ]}
               unit="percent"
               decimals={DECIMALS}
               timeDomain={timeDomain}
               cadenceMonths={CADENCE_MONTHS}
-              color="var(--viz-1)"
               title={`Tingkat pengangguran terbuka ${name}`}
               description={`Grafik garis tingkat pengangguran terbuka ${name}, Februari dan Agustus, ${range(unemployment)}.`}
             />

@@ -2,7 +2,7 @@
 // They describe values and never claim a cause (§ 5.6): no "menyebabkan", no "karena".
 
 import { findRegion } from "@/etl/config/regions";
-import { formatNumber, formatPercent, formatPeriod, formatRupiahCompact } from "./format";
+import { formatNumber, formatPercent, formatPeriod, formatRupiah, formatRupiahCompact } from "./format";
 import { EDUCATION_PHRASES } from "./labels";
 import { STRENGTH_LABELS, correlationStrength, pearson } from "./stats";
 
@@ -154,4 +154,143 @@ export function answerR03(input: {
 
 function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+// --- Tahap 2c: daya beli ------------------------------------------------------------------------
+
+const CHANGE_DECIMALS = 1;
+const FLAT_CHANGE = 0.05; // percent; smaller changes count as "relatif tetap"
+
+/** Percent change from a to b. null when a is not positive. */
+export function percentChange(a: number, b: number): number | null {
+  return a > 0 ? (b / a - 1) * 100 : null;
+}
+
+/** "naik 8,1%" / "turun 1,2%" / "relatif tetap". */
+function changePhrase(change: number): string {
+  if (Math.abs(change) < FLAT_CHANGE) return "relatif tetap";
+  return `${change > 0 ? "naik" : "turun"} ${formatPercent(Math.abs(change), CHANGE_DECIMALS)}`;
+}
+
+type WagePoint = { period: string; wage: number; cpi: number; realWage: number };
+
+/** R4: nominal wage, CPI, and real wage between two wage rounds of one region. */
+export function answerR04(input: {
+  regionName: string;
+  start: WagePoint | null;
+  end: WagePoint | null;
+}): string {
+  const { regionName, start, end } = input;
+  if (!start || !end || start.period === end.period) {
+    return `Data upah dan harga ${regionName} belum cukup untuk dibandingkan.`;
+  }
+  const nominal = percentChange(start.wage, end.wage);
+  const prices = percentChange(start.cpi, end.cpi);
+  const real = percentChange(start.realWage, end.realWage);
+  if (nominal === null || prices === null || real === null) {
+    return `Data upah dan harga ${regionName} belum cukup untuk dibandingkan.`;
+  }
+  const window = `dari ${formatPeriod(start.period, "long")} ke ${formatPeriod(end.period, "long")}`;
+  const verdict =
+    Math.abs(real) < FLAT_CHANGE
+      ? "upah dan harga naik hampir sama cepat"
+      : real > 0
+        ? "upah naik lebih cepat dari harga"
+        : "upah tertinggal dari harga";
+  return (
+    `Di ${regionName}, upah nominal buruh ${changePhrase(nominal)} ${window}. ` +
+    `Pada periode yang sama, harga (IHK) ${changePhrase(prices)}. ` +
+    `Upah riil ${changePhrase(real)}: ${verdict}.`
+  );
+}
+
+type ShareValue = { name: string; share: number };
+
+/** R5: food share of the poverty line, the range across provinces, and the 12-month food inflation. */
+export function answerR05(input: {
+  period: string;
+  national: { share: number; total: number } | null;
+  provinces: readonly ShareValue[];
+  selected: { name: string; share: number | null } | null;
+  inflation: { regionName: string; value: number } | null;
+}): string {
+  const when = formatPeriod(input.period, "long");
+  if (!input.national) return `Data garis kemiskinan nasional untuk ${when} tidak tersedia.`;
+  const parts = [
+    `Pada ${when}, makanan mencakup ${formatPercent(input.national.share, 2)} dari garis kemiskinan nasional ` +
+      `(${formatRupiah(input.national.total)} per kapita per bulan).`,
+  ];
+  if (input.provinces.length >= 2) {
+    const sorted = [...input.provinces].sort((a, b) => b.share - a.share);
+    const highest = sorted[0];
+    const lowest = sorted.at(-1)!;
+    parts.push(
+      `Porsi tertinggi ada di ${highest.name} (${formatPercent(highest.share, 2)}), ` +
+        `terendah di ${lowest.name} (${formatPercent(lowest.share, 2)}).`,
+    );
+  }
+  if (input.selected) {
+    parts.push(
+      input.selected.share !== null
+        ? `${input.selected.name}: ${formatPercent(input.selected.share, 2)}.`
+        : `Data ${input.selected.name} untuk ${when} tidak tersedia.`,
+    );
+  }
+  if (input.inflation) {
+    parts.push(
+      `Dalam 12 bulan sampai ${when}, harga kelompok makanan, minuman, dan tembakau di ` +
+        `${input.inflation.regionName} ${changePhrase(input.inflation.value)}.`,
+    );
+  }
+  return parts.join(" ");
+}
+
+type IndexPoint = { period: string; rice: number; food: number };
+
+/** Month-to-month percent changes of two index series over consecutive months. */
+export function monthlyChangePairs(points: readonly IndexPoint[]): { x: number; y: number }[] {
+  const pairs: { x: number; y: number }[] = [];
+  for (let index = 1; index < points.length; index++) {
+    const before = points[index - 1];
+    const now = points[index];
+    const rice = percentChange(before.rice, now.rice);
+    const food = percentChange(before.food, now.food);
+    if (rice !== null && food !== null) pairs.push({ x: rice, y: food });
+  }
+  return pairs;
+}
+
+/** R7: change of the national rice price and the food price index, and how their monthly moves relate. */
+export function answerR07(input: {
+  regionName: string;
+  national: boolean;
+  points: readonly IndexPoint[];
+}): string {
+  const { regionName, national, points } = input;
+  const start = points[0];
+  const end = points.at(-1);
+  if (!start || !end || start === end) {
+    return `Data harga beras dan harga pangan ${regionName} belum cukup untuk dibandingkan.`;
+  }
+  const window = `Dari ${formatPeriod(start.period, "long")} ke ${formatPeriod(end.period, "long")}`;
+  const rice = percentChange(start.rice, end.rice)!;
+  const food = percentChange(start.food, end.food)!;
+  const parts = [
+    `${window}, harga beras medium di penggilingan (nasional) ${changePhrase(rice)}. ` +
+      `Indeks harga pangan ${regionName} ${changePhrase(food)}.`,
+  ];
+  const pairs = monthlyChangePairs(points);
+  const r = pearson(pairs);
+  if (r !== null) {
+    const strength = correlationStrength(r);
+    const detail = `(koefisien korelasi ${formatCoefficient(r, 2)}, ${pairs.length} bulan)`;
+    parts.push(
+      strength === "none"
+        ? `Perubahan bulanan keduanya hampir tidak berhubungan ${detail}.`
+        : `Perubahan bulanan keduanya cenderung ${r > 0 ? "searah" : "berlawanan arah"}, ` +
+            `hubungannya ${STRENGTH_LABELS[strength]} ${detail}.`,
+    );
+  }
+  if (!national) parts.push("Harga beras hanya tersedia untuk tingkat nasional.");
+  return parts.join(" ");
 }

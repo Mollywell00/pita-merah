@@ -5,7 +5,10 @@ import type { RelationId, ThemeSlug } from "../lib/types.ts";
 import { buildR01 } from "./r01.ts";
 import { buildR02 } from "./r02.ts";
 import { buildR03 } from "./r03.ts";
+import { buildR04 } from "./r04.ts";
+import { buildR05 } from "./r05.ts";
 import { buildR06 } from "./r06.ts";
+import { buildR07 } from "./r07.ts";
 import { buildR11 } from "./r11.ts";
 import { buildR12 } from "./r12.ts";
 import { buildR13 } from "./r13.ts";
@@ -59,7 +62,8 @@ export const RELATIONS: readonly RelationDefinition[] = [
     title: "Upah dan Harga",
     question: "Apakah upah naik lebih cepat dari harga?",
     scope: "province",
-    indicators: ["avg_wage", "cpi", "inflation_yoy"],
+    indicators: ["avg_wage", "cpi"],
+    build: buildR04,
   },
   {
     id: "r05",
@@ -68,6 +72,7 @@ export const RELATIONS: readonly RelationDefinition[] = [
     question: "Seberapa besar beban harga pangan bagi rumah tangga?",
     scope: "province",
     indicators: ["poverty_line_food", "poverty_line_nonfood", "food_inflation_mtm"],
+    build: buildR05,
   },
   {
     id: "r06",
@@ -79,13 +84,15 @@ export const RELATIONS: readonly RelationDefinition[] = [
     build: buildR06,
   },
   {
-    // Scope is decided in Tahap 2c: rice_price_mill is national only (docs/RELASI.md).
+    // Scope (owner's decision, Tahap 2c): rice price is national only; the food price index
+    // follows the province filter (docs/RELASI.md).
     id: "r07",
     theme: "daya-beli",
     title: "Dampak Harga Pangan",
     question: "Apakah harga beras di penggilingan bergerak seiring harga pangan di pasar?",
     scope: "province",
     indicators: ["rice_price_mill", "food_inflation_mtm"],
+    build: buildR07,
   },
   {
     id: "r08",

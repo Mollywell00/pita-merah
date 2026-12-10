@@ -23,6 +23,21 @@ import { regionName, yearRangeMessage } from "../relation/cards/province-scatter
 
 type StoryProps = { region: string; year: string | null };
 
+/** "BPS, <indicator> (var N); ..." for the indicators behind some facts, without repeats. */
+export function sourceText(facts: readonly StoryFact[]): string {
+  const sources = [...new Set(facts.map((fact) => fact.relation))].flatMap((id) =>
+    getRelation(id).indicators.filter((indicator) =>
+      facts.some((fact) => fact.indicators.includes(indicator.id)),
+    ),
+  );
+  return [...new Map(sources.map((source) => [source.id, source])).values()]
+    .map(
+      (source) =>
+        `BPS, ${source.title}${source.source.bpsVar === null ? "" : ` (var ${source.source.bpsVar})`}`,
+    )
+    .join("; ");
+}
+
 export function DashboardStory({ region, year }: StoryProps) {
   const steps = buildStory(getRelation, region, year);
   return (
@@ -36,12 +51,6 @@ export function DashboardStory({ region, year }: StoryProps) {
 
 function StepCard({ step, number, region, year }: StoryProps & { step: StoryStep; number: number }) {
   const relations = stepRelations(step);
-  const sources = relations.flatMap((id) =>
-    getRelation(id).indicators.filter((indicator) =>
-      step.facts.some((fact) => fact.indicators.includes(indicator.id)),
-    ),
-  );
-  const uniqueSources = [...new Map(sources.map((source) => [source.id, source])).values()];
 
   return (
     <li
@@ -70,15 +79,7 @@ function StepCard({ step, number, region, year }: StoryProps & { step: StoryStep
         ))}
       </ul>
       <footer className="flex flex-col gap-2 border-t pt-3 text-xs text-muted-foreground">
-        <p>
-          Sumber:{" "}
-          {uniqueSources
-            .map(
-              (source) =>
-                `BPS, ${source.title}${source.source.bpsVar === null ? "" : ` (var ${source.source.bpsVar})`}`,
-            )
-            .join("; ")}
-        </p>
+        <p>Sumber: {sourceText(step.facts)}</p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
           {relations.map((id) => {
             const relation = findRelation(id);

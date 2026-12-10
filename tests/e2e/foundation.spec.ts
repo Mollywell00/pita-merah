@@ -43,7 +43,7 @@ test.describe("app shell", () => {
   test("shows the disclaimer on every page", async ({ page }) => {
     for (const path of ["/", "/dashboard"]) {
       await page.goto(path);
-      await expect(page.getByText("Bukan layanan resmi BPS.")).toBeVisible();
+      await expect(page.getByRole("contentinfo").getByText("Bukan layanan resmi BPS.")).toBeVisible();
     }
   });
 

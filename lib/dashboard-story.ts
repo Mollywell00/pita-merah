@@ -4,7 +4,7 @@
 // The steps describe what the data shows side by side; they never claim that one step causes the next.
 
 import { NATIONAL_CODE } from "@/etl/config/regions";
-import type { RelationId } from "@/etl/lib/types";
+import type { RelationId, ThemeSlug } from "@/etl/lib/types";
 import type { RelationData } from "./data-schema";
 import type { MeasureUnit } from "./format";
 import { byEducationOrder, educationLabel } from "./labels";
@@ -257,4 +257,16 @@ export function buildStory(
 /** The relations behind a step, in order of first use. */
 export function stepRelations(step: StoryStep): RelationId[] {
   return [...new Set(step.facts.map((fact) => fact.relation))];
+}
+
+/** One headline number per theme for the landing page preview: Indonesia, latest period. */
+export function themePreviews(relationOf: (id: RelationId) => RelationData): Record<ThemeSlug, StoryFact> {
+  const fact = (relation: RelationId, key: string, indicators: string[]) =>
+    regionFact(relationOf(relation), findHeadline(relation, key), NATIONAL_CODE, null, { indicators });
+  return {
+    "pasar-kerja": fact("r13", "lfpr", ["labor_force_participation"]),
+    kesejahteraan: fact("r01", "poverty", ["poverty_rate"]),
+    "daya-beli": fact("r04", "real_wage", ["avg_wage", "cpi"]),
+    "ekonomi-daerah": fact("r10", "grdp_per_capita", ["grdp_per_capita"]),
+  };
 }

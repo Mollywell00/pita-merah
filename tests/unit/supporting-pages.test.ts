@@ -1,12 +1,14 @@
-// Tahap 4: the indicator catalog behind /kalender and /metodologi (4a), and the dashboard story (4b).
+// Tahap 4: the indicator catalog behind /kalender and /metodologi (4a), the dashboard story (4b), and the landing page (4c).
 
 import { describe, expect, it } from "vitest";
 import { NATIONAL_CODE } from "@/etl/config/regions";
 import { RELATIONS } from "@/etl/relations/registry";
-import { buildStory, educationExtremes, stepRelations } from "@/lib/dashboard-story";
+import { buildStory, educationExtremes, stepRelations, themePreviews } from "@/lib/dashboard-story";
 import { getIndicatorCatalog, getMeta, getRelation } from "@/lib/data";
 import { themeHref } from "@/lib/filters";
 import { type CatalogInput, buildCatalog, cadenceOf, relationLabels } from "@/lib/indicator-catalog";
+import { PLACEHOLDERS, SITE_CREATOR, SOURCE_CODE_URL } from "@/lib/site";
+import { THEMES } from "@/lib/themes";
 
 describe("cadenceOf", () => {
   it("names monthly, yearly, and survey-round series", () => {
@@ -161,5 +163,26 @@ describe("dashboard story (Tahap 4b)", () => {
       "/tema/daya-beli?provinsi=3200&periode=2025#r04",
     );
     expect(themeHref("daya-beli", NATIONAL_CODE, null)).toBe("/tema/daya-beli");
+  });
+});
+
+describe("landing page (Tahap 4c)", () => {
+  it("previews one national number per theme, with period and source", () => {
+    const previews = themePreviews(getRelation);
+    expect(Object.keys(previews).sort()).toEqual(THEMES.map((theme) => theme.slug).sort());
+    for (const theme of THEMES) {
+      const fact = previews[theme.slug];
+      expect(THEMES.find((item) => item.relations.includes(fact.relation))?.slug, fact.id).toBe(theme.slug);
+      expect(fact.value, fact.id).not.toBeNull();
+      expect(fact.period, fact.id).not.toBeNull();
+      expect(fact.indicators.length, fact.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("creator details are placeholders until the owner fills them in", () => {
+    // When the owner fills in lib/site.ts, update this test with the real values.
+    expect(SITE_CREATOR).toEqual({ name: null, role: null, email: null, portfolioUrl: null });
+    expect(SOURCE_CODE_URL).toBeNull();
+    for (const text of Object.values(PLACEHOLDERS)) expect(text).toMatch(/^\[.+\]$/);
   });
 });

@@ -1,6 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
-// Tahap 4: /metodologi and /kalender (4a), /dashboard (4b).
+// Tahap 4: /metodologi and /kalender (4a), /dashboard (4b), / (4c).
 
 const NAVIGATION = { timeout: 15_000 };
 
@@ -115,5 +115,61 @@ test.describe("dashboard story", () => {
     await page.goto("/dashboard");
     await page.locator("main").getByRole("link", { name: "Ekonomi daerah" }).click();
     await expect(page).toHaveURL(/\/tema\/ekonomi-daerah$/, NAVIGATION);
+  });
+});
+
+test.describe("landing page", () => {
+  test("has the 8 parts in order and opens the dashboard", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Benang Merah");
+    await expect(page.locator("main h2")).toHaveText([
+      "Datanya ada, hubungannya sulit dilihat",
+      "Apa yang bisa Anda lakukan",
+      "Sekilas setiap tema",
+      "Cara kerja",
+      "Transparansi data",
+      "Dibangun dengan",
+      "Pembuat",
+    ]);
+    await page.locator("main").getByRole("link", { name: "Buka dashboard" }).first().click();
+    await expect(page).toHaveURL(/\/dashboard$/, NAVIGATION);
+  });
+
+  test("each theme preview shows a number with period and source, and links to the theme", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    for (const slug of ["pasar-kerja", "kesejahteraan", "daya-beli", "ekonomi-daerah"]) {
+      const preview = page.locator(`[data-preview="${slug}"]`);
+      await expect(preview).toContainText(/Indonesia · \S+/);
+      await expect(preview).toContainText("Sumber: BPS");
+    }
+    await expect(page.getByRole("link", { name: "Buka tema Daya beli" })).toHaveAttribute(
+      "href",
+      "/tema/daya-beli",
+    );
+  });
+
+  test("shows the disclaimer, the data date, and links to methodology and calendar", async ({ page }) => {
+    await page.goto("/");
+    const transparency = page.locator("#transparansi");
+    await expect(transparency).toContainText("Bukan layanan resmi BPS.");
+    await expect(transparency).toContainText(/\d+ data BPS/);
+    await expect(transparency.getByRole("link", { name: "Kalender rilis" })).toHaveAttribute(
+      "href",
+      "/kalender",
+    );
+    await expect(page.locator("#cara-kerja").getByRole("link", { name: "Metodologi" })).toHaveAttribute(
+      "href",
+      "/metodologi",
+    );
+  });
+
+  test("creator details that are not filled in show a placeholder, not a link", async ({ page }) => {
+    await page.goto("/");
+    const creator = page.locator("#pembuat");
+    await expect(creator).toContainText("[Nama pembuat]");
+    await expect(creator.getByRole("link")).toHaveCount(0);
+    await expect(page.locator("#teknologi")).toContainText("[Tautan GitHub]");
   });
 });

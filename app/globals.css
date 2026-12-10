@@ -167,6 +167,14 @@
   }
 }
 
+/* Content dims while a filter change loads (GlobalFiltersControl sets data-pending). */
+#konten {
+  transition: opacity 150ms ease-out;
+}
+#konten[data-pending] {
+  opacity: 0.6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

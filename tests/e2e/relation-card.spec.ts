@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const CARD = "#contoh-kartu-relasi";
+const CARD = "#r12"; // R12 card on /design-system
 
 test.describe("relation card", () => {
   test.beforeEach(async ({ page }) => {
@@ -33,25 +33,25 @@ test.describe("relation card", () => {
     const download = page.waitForEvent("download");
     await page.locator(CARD).getByRole("button", { name: "Unduh CSV" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("contoh-kartu-relasi.csv");
+    expect(file.suggestedFilename()).toBe("r12.csv");
     const text = await (await file.createReadStream()).toArray();
     const csv = Buffer.concat(text).toString("utf8");
-    expect(csv).toContain("pendidikan,periode,upah_rupiah_per_bulan");
-    expect(csv).toMatch(/Universitas,\d{4}-\d{2},\d+/);
+    expect(csv).toContain("kode_wilayah,wilayah,periode,pendidikan,upah_rupiah_per_bulan");
+    expect(csv).toMatch(/9999,Indonesia,\d{4}-\d{2},Universitas,\d+/);
   });
 
   test("exports PNG", async ({ page }) => {
     const download = page.waitForEvent("download");
     await page.locator(CARD).getByRole("button", { name: "Unduh PNG" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("contoh-kartu-relasi.png");
+    expect(file.suggestedFilename()).toBe("r12.png");
     const bytes = Buffer.concat(await (await file.createReadStream()).toArray());
     expect(bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
   });
 });
 
 test.describe("accessibility (axe)", () => {
-  for (const path of ["/", "/dashboard", "/design-system"]) {
+  for (const path of ["/", "/dashboard", "/design-system", "/tema/pasar-kerja"]) {
     for (const scheme of ["light", "dark"] as const) {
       test(`${path} has no WCAG A/AA violations (${scheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });

@@ -1,12 +1,18 @@
 // ETL entry point. Usage:
 //   npm run etl                      all indicators
 //   npm run etl -- --only=poverty_rate,cpi
+//   npm run etl -- --relations-only  rebuild relations from files on disk (no BPS calls)
 // Exit code 1 when any indicator fails. A failed indicator keeps its previous file.
 
 import { INDICATORS, type IndicatorConfig } from "./config/indicators.ts";
 import { derivePopulation } from "./derived/population.ts";
 import type { IndicatorFile, Observation, QualityIssue } from "./lib/types.ts";
-import { RELATIONS, type RelationDefinition, type RelationInputs } from "./relations/registry.ts";
+import {
+  RELATIONS,
+  type RelationBuild,
+  type RelationDefinition,
+  type RelationInputs,
+} from "./relations/registry.ts";
 import { fetchIndicator } from "./steps/fetch.ts";
 import { normalizeCells } from "./steps/normalize.ts";
 import { parseDataResponse } from "./steps/parse.ts";
@@ -86,7 +92,7 @@ async function buildPopulation(fetchedAt: string): Promise<boolean> {
 
 // Step 5 + 6 for one relation. A relation fails when an input file is missing or a check fails.
 async function buildRelation(
-  definition: Extract<RelationDefinition, { build: object }>,
+  definition: RelationDefinition & { build: RelationBuild },
   generatedAt: string,
 ): Promise<boolean> {
   const inputs: RelationInputs = {};
@@ -136,7 +142,9 @@ async function buildRelation(
 
 async function main(): Promise<void> {
   const fetchedAt = new Date().toISOString();
-  const indicators = selectedIndicators();
+  // --relations-only: rebuild relation files from the indicator files on disk, without calling BPS.
+  const relationsOnly = process.argv.includes("--relations-only");
+  const indicators = relationsOnly ? [] : selectedIndicators();
   const failed: string[] = [];
 
   for (const config of indicators) {
@@ -155,9 +163,10 @@ async function main(): Promise<void> {
   // Relations are rebuilt from the files on disk, so they also run after a partial --only run.
   console.log("");
   for (const definition of RELATIONS) {
-    if (!definition.build) continue;
+    const { build } = definition;
+    if (!build) continue;
     try {
-      if (!(await buildRelation(definition, fetchedAt))) failed.push(definition.id);
+      if (!(await buildRelation({ ...definition, build }, fetchedAt))) failed.push(definition.id);
     } catch (error) {
       failed.push(definition.id);
       console.log(`FAIL ${definition.id}: ${error instanceof Error ? error.message : String(error)}`);

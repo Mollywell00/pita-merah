@@ -95,6 +95,30 @@ export function formatValue(value: number | null, unit: Unit, options: FormatVal
   }
 }
 
+/** Unit of a plotted measure: an indicator unit, or a change in percentage points (R11). */
+export type MeasureUnit = Unit | "percentage_point";
+
+/** "+0,44 poin" / "-1,20 poin" / "0,00 poin". The sign is always shown for a change. */
+export function formatPoints(value: number | null, decimals = 2): string {
+  if (value === null) return EMPTY_VALUE;
+  const text = new Intl.NumberFormat(LOCALE, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    signDisplay: "exceptZero",
+  }).format(value);
+  return `${text} poin`;
+}
+
+/** formatValue for chart measures, including percentage points. */
+export function formatMeasure(
+  value: number | null,
+  unit: MeasureUnit,
+  options: FormatValueOptions = {},
+): string {
+  if (unit === "percentage_point") return formatPoints(value, options.decimals ?? 2);
+  return formatValue(value, unit, options);
+}
+
 /** Unit names for table headers, axis titles, and screen readers. */
 export const UNIT_LABELS: Record<Unit, string> = {
   percent: "persen",

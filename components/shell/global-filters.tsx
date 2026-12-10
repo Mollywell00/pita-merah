@@ -1,12 +1,13 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 import { NATIONAL, PROVINCES } from "@/etl/config/regions";
 import { DEFAULT_FILTERS, type GlobalFilters, readFilters, writeFilters } from "@/lib/filters";
 import { FilterCombobox, type FilterOption } from "./filter-combobox";
 
 const LATEST = "latest";
+const CONTENT_ID = "konten"; // <main> in app/(app)/layout.tsx
 
 const REGION_OPTIONS: readonly FilterOption[] = [
   { value: NATIONAL.code, label: `${NATIONAL.name} (nasional)` },
@@ -57,6 +58,14 @@ export function GlobalFiltersControl({ years }: { years: readonly string[] }) {
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const filters = readFilters(searchParams, years);
+
+  // Dims the page content while the new data loads (PERATURAN-PROYEK.md rule 17).
+  useEffect(() => {
+    const content = document.getElementById(CONTENT_ID);
+    if (!content) return;
+    content.toggleAttribute("data-pending", pending);
+    content.setAttribute("aria-busy", String(pending));
+  }, [pending]);
 
   function change(next: GlobalFilters) {
     const query = writeFilters(searchParams.toString(), next);

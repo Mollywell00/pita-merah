@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { Suspense, useEffect, useTransition } from "react";
 import { NATIONAL, PROVINCES } from "@/etl/config/regions";
 import {
   DEFAULT_FILTERS,
@@ -9,6 +9,7 @@ import {
   filterHref,
   provinceFromPath,
   readFilters,
+  showsGlobalFilters,
   showsRegionFilter,
 } from "@/lib/filters";
 import { FilterCombobox, type FilterOption } from "./filter-combobox";
@@ -107,6 +108,28 @@ export function GlobalFiltersControl({ years }: { years: readonly string[] }) {
 }
 
 /** Static version for the <Suspense> fallback: shows the defaults, not clickable. */
-export function GlobalFiltersFallback({ years }: { years: readonly string[] }) {
-  return <GlobalFiltersView filters={DEFAULT_FILTERS} years={years} disabled />;
+export function GlobalFiltersFallback({
+  years,
+  showRegion,
+}: {
+  years: readonly string[];
+  showRegion: boolean;
+}) {
+  return <GlobalFiltersView filters={DEFAULT_FILTERS} years={years} disabled showRegion={showRegion} />;
+}
+
+/**
+ * The filters in the top bar. The pathname is known without <Suspense>, so pages without filters
+ * render none, also in the static HTML (no layout shift). The search params need <Suspense>.
+ */
+export function HeaderFilters({ years, className }: { years: readonly string[]; className?: string }) {
+  const pathname = usePathname();
+  if (!showsGlobalFilters(pathname)) return null;
+  return (
+    <div className={className}>
+      <Suspense fallback={<GlobalFiltersFallback years={years} showRegion={showsRegionFilter(pathname)} />}>
+        <GlobalFiltersControl years={years} />
+      </Suspense>
+    </div>
+  );
 }

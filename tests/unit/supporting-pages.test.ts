@@ -8,7 +8,7 @@ import { RELATIONS } from "@/etl/relations/registry";
 import { buildStory, educationExtremes, stepRelations, themePreviews } from "@/lib/dashboard-story";
 import { getIndicatorCatalog, getMeta, getRelation } from "@/lib/data";
 import { TOKEN_GROUPS, readBlock, tokenGroups } from "@/lib/design-tokens";
-import { themeHref } from "@/lib/filters";
+import { showsGlobalFilters, themeHref } from "@/lib/filters";
 import { type CatalogInput, buildCatalog, cadenceOf, relationLabels } from "@/lib/indicator-catalog";
 import { PLACEHOLDERS, SITE_CREATOR, SOURCE_CODE_URL } from "@/lib/site";
 import { THEMES } from "@/lib/themes";
@@ -226,5 +226,15 @@ describe("design tokens (Tahap 4d)", () => {
     expect(tokens.get("viz-8")).toMatchObject({ light: "#ec4647", dark: "#eb6263" });
     expect(tokens.get("viz-surface")).toMatchObject({ light: "#ffffff", dark: "#191919" });
     expect(tokens.get("muted-foreground")).toMatchObject({ light: "#666666", dark: "#9c9c9c" });
+  });
+});
+
+describe("global filters on site pages", () => {
+  it("are hidden where they have no effect", () => {
+    for (const path of ["/metodologi", "/kalender", "/design-system"])
+      expect(showsGlobalFilters(path)).toBe(false);
+    for (const path of ["/dashboard", "/tema/daya-beli", "/provinsi/3200", "/bandingkan"]) {
+      expect(showsGlobalFilters(path)).toBe(true);
+    }
   });
 });

@@ -210,3 +210,27 @@ test.describe("design system", () => {
     await expect(row).toContainText("Data tidak tersedia");
   });
 });
+
+test.describe("global filters", () => {
+  test("are not shown on methodology, calendar, and design system, also in the static HTML", async ({
+    page,
+  }) => {
+    for (const path of ["/metodologi", "/kalender", "/design-system"]) {
+      const html = await (await page.request.get(path)).text();
+      expect(html, path).not.toContain('aria-label="Filter global"');
+      await page.goto(path);
+      await expect(page.getByRole("group", { name: "Filter global" }), path).toHaveCount(0);
+    }
+  });
+
+  test("stay on the dashboard, and the compare page shows only the period", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByRole("combobox", { name: /^Provinsi/ })).toBeVisible();
+    const html = await (await page.request.get("/bandingkan")).text();
+    expect(html).toContain('aria-label="Filter global"');
+    await page.goto("/bandingkan");
+    const filters = page.getByRole("group", { name: "Filter global" });
+    await expect(filters.getByRole("combobox", { name: /^Periode/ })).toBeVisible();
+    await expect(filters.getByRole("combobox", { name: /^Provinsi/ })).toHaveCount(0);
+  });
+});

@@ -69,6 +69,14 @@ export function provinceFromPath(pathname: string): string | null {
   return code && findRegion(code) && code !== NATIONAL_CODE ? code : null;
 }
 
+/** Pages about the site itself: their content does not change with the filters, so none are shown. */
+export const FILTERLESS_PATHS: readonly string[] = ["/metodologi", "/kalender", "/design-system"];
+
+/** False on pages where the global filters have no effect. */
+export function showsGlobalFilters(pathname: string): boolean {
+  return !FILTERLESS_PATHS.includes(pathname);
+}
+
 /** The compare page has its own two province pickers, so the global province filter is hidden there. */
 export function showsRegionFilter(pathname: string): boolean {
   return pathname !== "/bandingkan";

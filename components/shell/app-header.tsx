@@ -1,6 +1,5 @@
-import { Suspense } from "react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { GlobalFiltersControl, GlobalFiltersFallback } from "./global-filters";
+import { HeaderFilters } from "./global-filters";
 import { MobileNav } from "./mobile-nav";
 import { SiteLogo } from "./site-logo";
 
@@ -13,11 +12,7 @@ export function AppHeader({ years }: { years: readonly string[] }) {
           <MobileNav />
           <SiteLogo />
         </div>
-        <div className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
-          <Suspense fallback={<GlobalFiltersFallback years={years} />}>
-            <GlobalFiltersControl years={years} />
-          </Suspense>
-        </div>
+        <HeaderFilters years={years} className="order-last w-full sm:order-none sm:w-auto sm:flex-1" />
         <div className="ml-auto">
           <ThemeToggle />
         </div>

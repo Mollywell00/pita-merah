@@ -167,6 +167,7 @@ export function PopulationPyramid({ data, title, description }: PopulationPyrami
                       height={BAR_THICKNESS}
                       radius={BAR_RADIUS}
                       left
+                      className="draw-bar-x-reverse"
                       fill={COLORS.male}
                       opacity={dimmed ? DIMMED_OPACITY : 1}
                     />
@@ -179,6 +180,7 @@ export function PopulationPyramid({ data, title, description }: PopulationPyrami
                       height={BAR_THICKNESS}
                       radius={BAR_RADIUS}
                       right
+                      className="draw-bar-x"
                       fill={COLORS.female}
                       opacity={dimmed ? DIMMED_OPACITY : 1}
                     />

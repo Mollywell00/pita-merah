@@ -297,6 +297,8 @@ export function LineChart({
                   strokeWidth={LINE_WIDTH}
                   strokeLinejoin="round"
                   strokeLinecap="round"
+                  pathLength={1}
+                  className="draw-line"
                   aria-hidden
                 />
               )),

@@ -9,6 +9,7 @@ import { HeadlineCard } from "@/components/province/province-sections";
 import { R10Card } from "@/components/relation/cards/r10-card";
 import { R12Card } from "@/components/relation/cards/r12-card";
 import { DataTable } from "@/components/relation/data-table";
+import { SmoothScroll } from "@/components/shell/smooth-scroll";
 import { Button } from "@/components/ui/button";
 import { NATIONAL_CODE } from "@/etl/config/regions";
 import { themePreviews } from "@/lib/dashboard-story";
@@ -215,6 +216,7 @@ export default function DesignSystemPage() {
 
   return (
     <div className="flex flex-col gap-12">
+      <SmoothScroll />
       <div className="flex flex-col gap-2">
         <h1 className="text-heading font-semibold tracking-tight">Design system</h1>
         <p className="max-w-prose text-muted-foreground">

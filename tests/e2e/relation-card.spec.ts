@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { waitForMotion } from "./motion-helpers";
 
 const CARD = "#r12"; // R12 card on /design-system
 // The download name says what the file holds: relation, region scope, period (lib/export-filename.ts).
@@ -103,6 +104,7 @@ test.describe("accessibility (axe)", () => {
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
+        await waitForMotion(page);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .exclude("nextjs-portal") // Next.js dev indicator
@@ -136,6 +138,7 @@ test.describe("accessibility (axe)", () => {
           }).toPass({ timeout: 15_000 });
         }
         await expect(page.locator("main table").first()).toBeVisible();
+        await waitForMotion(page);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .exclude("nextjs-portal")

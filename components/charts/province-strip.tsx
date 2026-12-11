@@ -163,53 +163,57 @@ export function ProvinceStrip({
               </text>
             </g>
           )}
-          {drawOrder.map(({ point, index }) => {
-            const color = colorOf(point.key);
-            const cx = x(point.value);
-            return (
-              <g key={point.key}>
-                {/* Ring on the dot the tooltip describes: focus ring color for the keyboard, text color for the pointer */}
-                {tooltipOpen && tooltipData?.key === point.key && (
+          {/* One fade for all dots: a profile page shows many strips, and an animation per dot
+              (hundreds of SVG circles) would block the main thread (globals.css: .draw-fade). */}
+          <g className="draw-fade">
+            {drawOrder.map(({ point, index }) => {
+              const color = colorOf(point.key);
+              const cx = x(point.value);
+              return (
+                <g key={point.key}>
+                  {/* Ring on the dot the tooltip describes: focus ring color for the keyboard, text color for the pointer */}
+                  {tooltipOpen && tooltipData?.key === point.key && (
+                    <circle
+                      cx={cx}
+                      cy={AXIS_Y}
+                      r={FOCUS_RADIUS}
+                      fill="none"
+                      stroke={focusedKey === point.key ? "var(--ring)" : "var(--foreground)"}
+                      strokeWidth={focusedKey === point.key ? 2 : 1.5}
+                      data-strip-active
+                    />
+                  )}
                   <circle
+                    ref={(element) => {
+                      dotRefs.current[index] = element;
+                    }}
                     cx={cx}
                     cy={AXIS_Y}
-                    r={FOCUS_RADIUS}
-                    fill="none"
-                    stroke={focusedKey === point.key ? "var(--ring)" : "var(--foreground)"}
-                    strokeWidth={focusedKey === point.key ? 2 : 1.5}
-                    data-strip-active
+                    r={color ? HIGHLIGHT_RADIUS : DOT_RADIUS}
+                    fill={color ?? "var(--viz-muted)"}
+                    fillOpacity={color ? 1 : MUTED_OPACITY}
+                    stroke={color ? "var(--viz-surface)" : "none"}
+                    strokeWidth={RING_WIDTH}
+                    tabIndex={index === activeIndex ? 0 : -1}
+                    role="img"
+                    aria-label={`${point.label}: ${format(point.value)}, peringkat ${rankOf(point.key)} dari ${data.length}`}
+                    data-strip-key={point.key}
+                    className="outline-none"
+                    onFocus={() => {
+                      setActiveIndex(index);
+                      setFocusedKey(point.key);
+                      show(point);
+                    }}
+                    onBlur={() => {
+                      setFocusedKey(null);
+                      hideTooltip();
+                    }}
+                    onKeyDown={(event) => onKeyDown(event, index)}
                   />
-                )}
-                <circle
-                  ref={(element) => {
-                    dotRefs.current[index] = element;
-                  }}
-                  cx={cx}
-                  cy={AXIS_Y}
-                  r={color ? HIGHLIGHT_RADIUS : DOT_RADIUS}
-                  fill={color ?? "var(--viz-muted)"}
-                  fillOpacity={color ? 1 : MUTED_OPACITY}
-                  stroke={color ? "var(--viz-surface)" : "none"}
-                  strokeWidth={RING_WIDTH}
-                  tabIndex={index === activeIndex ? 0 : -1}
-                  role="img"
-                  aria-label={`${point.label}: ${format(point.value)}, peringkat ${rankOf(point.key)} dari ${data.length}`}
-                  data-strip-key={point.key}
-                  className="outline-none"
-                  onFocus={() => {
-                    setActiveIndex(index);
-                    setFocusedKey(point.key);
-                    show(point);
-                  }}
-                  onBlur={() => {
-                    setFocusedKey(null);
-                    hideTooltip();
-                  }}
-                  onKeyDown={(event) => onKeyDown(event, index)}
-                />
-              </g>
-            );
-          })}
+                </g>
+              );
+            })}
+          </g>
           {/* Axis ends: lowest and highest province value */}
           {sorted.length > 0 && (
             <g aria-hidden fontSize={LABEL_FONT_SIZE} fill="var(--muted-foreground)" className="tabular">

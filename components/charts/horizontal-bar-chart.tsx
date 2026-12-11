@@ -205,6 +205,7 @@ export function HorizontalBarChart({
                     height={barThickness}
                     radius={BAR_RADIUS}
                     right
+                    className="draw-bar-x"
                     fill={barColor(datum.key)}
                     opacity={tooltipOpen && tooltipData?.key !== datum.key ? DIMMED_OPACITY : 1}
                   />
@@ -216,6 +217,7 @@ export function HorizontalBarChart({
                   fontSize={LABEL_FONT_SIZE}
                   fontWeight={highlighted ? 600 : 500}
                   fill="var(--foreground)"
+                  className="draw-fade-late"
                 >
                   {valueText}
                 </text>

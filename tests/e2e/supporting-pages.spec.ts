@@ -211,6 +211,24 @@ test.describe("design system", () => {
     await expect(page.locator('[data-token="status-good"]')).toContainText("sama di mode gelap");
   });
 
+  test("in-page links scroll smoothly, on this page only", async ({ page }, testInfo) => {
+    const scrollBehavior = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto("/design-system");
+    await expect.poll(scrollBehavior).toBe("smooth");
+
+    await page.getByRole("navigation", { name: "Di halaman ini" }).getByRole("link").last().click();
+    await expect(page).toHaveURL(/#contoh$/);
+    await expect(page.locator("#contoh")).toBeInViewport();
+
+    // The page is left by client navigation: the smooth scrolling ends with it.
+    if (testInfo.project.name === "desktop") {
+      await page.locator("aside").getByRole("link", { name: "Dashboard", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard$/, NAVIGATION);
+      await expect.poll(scrollBehavior).toBe("auto");
+    }
+  });
+
   test("format examples come from the formatters", async ({ page }) => {
     await page.goto("/design-system");
     const table = page.getByRole("table", { name: /Format angka dan tanggal/ });

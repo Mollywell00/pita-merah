@@ -226,24 +226,27 @@ export function StackedBarChart({
                       </tspan>
                     ))}
                   </text>
-                  {parts.map(({ segment, left, right, last }) => {
-                    // 2 px surface gap after every segment except the last
-                    const segmentWidth = Math.max(0, right - left - (last ? 0 : SEGMENT_GAP));
-                    if (segmentWidth <= 0) return null;
-                    const common = {
-                      x: labelWidth + left,
-                      y: (rowSize - BAR_THICKNESS) / 2,
-                      width: segmentWidth,
-                      height: BAR_THICKNESS,
-                      fill: segment.color,
-                      opacity: dimmed ? DIMMED_OPACITY : 1,
-                    };
-                    return last ? (
-                      <BarRounded key={segment.key} {...common} radius={BAR_RADIUS} right />
-                    ) : (
-                      <rect key={segment.key} {...common} />
-                    );
-                  })}
+                  {/* One group, so the whole stack grows from the baseline together */}
+                  <g className="draw-bar-x">
+                    {parts.map(({ segment, left, right, last }) => {
+                      // 2 px surface gap after every segment except the last
+                      const segmentWidth = Math.max(0, right - left - (last ? 0 : SEGMENT_GAP));
+                      if (segmentWidth <= 0) return null;
+                      const common = {
+                        x: labelWidth + left,
+                        y: (rowSize - BAR_THICKNESS) / 2,
+                        width: segmentWidth,
+                        height: BAR_THICKNESS,
+                        fill: segment.color,
+                        opacity: dimmed ? DIMMED_OPACITY : 1,
+                      };
+                      return last ? (
+                        <BarRounded key={segment.key} {...common} radius={BAR_RADIUS} right />
+                      ) : (
+                        <rect key={segment.key} {...common} />
+                      );
+                    })}
+                  </g>
                   <text
                     x={labelWidth + (parts.at(-1)?.right ?? 0) + END_LABEL_OFFSET}
                     y={rowSize / 2}
@@ -251,6 +254,7 @@ export function StackedBarChart({
                     fontSize={LABEL_FONT_SIZE}
                     fontWeight={strong ? 600 : 500}
                     fill="var(--foreground)"
+                    className="draw-fade-late"
                   >
                     {parts.length > 0 ? datum.endLabel : EMPTY_VALUE}
                   </text>

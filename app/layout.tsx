@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
+import { ScrollReveal } from "@/components/shell/scroll-reveal";
 import { CursorSpotlight } from "@/components/theme/cursor-spotlight";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { ThemeSync } from "@/components/theme/theme-sync";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-full flex-col">
         <ThemeSync />
         <CursorSpotlight />
+        <ScrollReveal />
         {children}
       </body>
     </html>

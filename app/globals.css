@@ -197,7 +197,87 @@
 }
 
 /*
- * Smooth scrolling for in-page links, only while a page renders <SmoothScroll /> (/metodologi).
+ * Scroll reveal: components/shell/scroll-reveal.tsx makes cards and page blocks rise in once, the
+ * first time they come into view (Web Animations API, no CSS needed). A table twin rises in the same way when
+ * the reader switches to it (RelationView). Off with reduced motion.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-mount {
+    animation: reveal-rise 200ms ease-out both;
+  }
+}
+
+/*
+ * Chart draw animation (owner-approved exception to § 11: 600 ms for chart marks). Lines draw
+ * from the start (pathLength=1), bars grow from their baseline, dots and map areas fade in.
+ * CSS animations play when a mark is first shown, when the chart view returns from the table
+ * view, and the first time its card comes into view (scroll reveal); not when a filter
+ * changes its data. Off with reduced motion. lib/export-png.ts finishes running animations, so a
+ * PNG always shows the final chart.
+ */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes draw-bar-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes draw-dot {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes draw-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draw-line {
+    stroke-dasharray: 1;
+    animation: draw-line 600ms ease-out both;
+  }
+  .draw-bar-x,
+  .draw-bar-x-reverse {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: draw-bar-x 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .draw-bar-x-reverse {
+    transform-origin: right center;
+  }
+  .draw-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: draw-dot 400ms ease-out both;
+    animation-delay: var(--draw-delay, 0ms);
+  }
+  .draw-fade {
+    animation: draw-fade 600ms ease-out both;
+    animation-delay: var(--draw-delay, 0ms);
+  }
+  /* Value labels at the bar end: they appear once the bar has nearly grown. */
+  .draw-fade-late {
+    animation: draw-fade 300ms ease-out 300ms both;
+  }
+}
+
+/*
+ * Smooth scrolling for in-page links, only while a page renders <SmoothScroll /> (/metodologi,
+ * /design-system).
  * <html data-scroll-behavior="smooth"> lets Next.js turn it off during route changes and back/forward.
  */
 @media (prefers-reduced-motion: no-preference) {

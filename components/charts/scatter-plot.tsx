@@ -14,7 +14,15 @@ import { localPoint } from "@visx/event";
 import { useParentSize } from "@visx/responsive";
 import { scaleLinear, scaleLog, scaleSqrt } from "@visx/scale";
 import { TooltipWithBounds, useTooltip } from "@visx/tooltip";
-import { type KeyboardEvent, type PointerEvent, useId, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { type MeasureUnit, formatMeasure, formatNumber } from "@/lib/format";
 
 export type ScatterDatum = { key: string; label: string; x: number; y: number; size?: number };
@@ -68,6 +76,13 @@ type ScatterPlotProps = {
 };
 
 /** 1-2-5 ticks per power of ten inside the domain; only powers of ten when that gives too many. */
+
+/** Dots appear from left to right over 300 ms (globals.css: .draw-dot). */
+function drawDelay(left: number, width: number): CSSProperties {
+  const share = width > 0 ? Math.min(1, Math.max(0, left / width)) : 0;
+  return { "--draw-delay": `${Math.round(share * 300)}ms` } as CSSProperties;
+}
+
 export function logTicks([min, max]: readonly [number, number]): number[] {
   const ticks: number[] = [];
   for (let exponent = Math.floor(Math.log10(min)); exponent <= Math.ceil(Math.log10(max)); exponent++) {
@@ -392,6 +407,8 @@ export function ScatterPlot({
                     stroke="var(--viz-surface)"
                     strokeWidth={RING_WIDTH}
                     opacity={dimmed ? DIMMED_OPACITY : 1}
+                    className="draw-dot"
+                    style={drawDelay(x(point.x), width)}
                   />
                 </g>
               );

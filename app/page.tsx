@@ -148,7 +148,10 @@ export default function HomePage() {
           <ThemeToggle />
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-20 px-4 pt-12 pb-20 sm:px-6 lg:px-8">
+      <main
+        data-reveal-root
+        className="mx-auto flex w-full max-w-page flex-1 flex-col gap-20 px-4 pt-12 pb-20 sm:px-6 lg:px-8"
+      >
         <div className="relative flex flex-col gap-6 pb-40">
           <h1 className="text-display font-semibold tracking-tight">Benang Merah</h1>
           <p className="max-w-2xl text-xl">Temukan hubungan antar data statistik Indonesia.</p>

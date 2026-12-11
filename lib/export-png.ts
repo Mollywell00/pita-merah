@@ -31,6 +31,9 @@ export type PngOptions = { title: string; footer: string; background: string; te
 
 export async function svgToPng(svg: SVGSVGElement, options: PngOptions): Promise<Blob> {
   const { width, height } = svg.getBoundingClientRect();
+  // A chart that is still drawing (globals.css: .draw-*) is finished first, so the copied styles
+  // (opacity) and the image show the final chart.
+  for (const animation of svg.getAnimations({ subtree: true })) animation.finish();
   const clone = svg.cloneNode(true) as SVGSVGElement;
   inlineStyles(svg, clone);
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");

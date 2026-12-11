@@ -36,7 +36,7 @@ export function RelationView({ chart, table }: { chart: ReactNode; table: ReactN
         </ToggleGroupItem>
       </ToggleGroup>
       <div hidden={view !== "chart"}>{chart}</div>
-      {view === "table" && <div>{table}</div>}
+      {view === "table" && <div className="reveal-mount">{table}</div>}
     </div>
   );
 }

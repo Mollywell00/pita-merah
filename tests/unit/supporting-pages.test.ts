@@ -182,10 +182,16 @@ describe("landing page (Tahap 4c)", () => {
     }
   });
 
-  it("creator details are placeholders until the owner fills them in", () => {
-    // When the owner fills in lib/site.ts, update this test with the real values.
-    expect(SITE_CREATOR).toEqual({ name: null, role: null, email: null, portfolioUrl: null });
-    expect(SOURCE_CODE_URL).toBeNull();
+  it("creator details are filled in, with absolute links and bracketed placeholders", () => {
+    expect(SITE_CREATOR).toEqual({
+      name: "Fahnur Qoirul Anwar",
+      role: "Frontend Developer · Visualisasi Data",
+      email: "fahnurqoirul15@gmail.com",
+      portfolioUrl: "https://portofolio-frontend-six.vercel.app",
+    });
+    // A link without a scheme would resolve relative to this site.
+    expect(SITE_CREATOR.portfolioUrl).toMatch(/^https:\/\//);
+    expect(SOURCE_CODE_URL).toBe("https://github.com/Mollywell00/pita-merah");
     for (const text of Object.values(PLACEHOLDERS)) expect(text).toMatch(/^\[.+\]$/);
   });
 });

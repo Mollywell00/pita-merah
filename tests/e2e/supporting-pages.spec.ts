@@ -190,12 +190,21 @@ test.describe("landing page", () => {
     );
   });
 
-  test("creator details that are not filled in show a placeholder, not a link", async ({ page }) => {
+  test("creator details and the source code link are filled in", async ({ page }) => {
     await page.goto("/");
     const creator = page.locator("#pembuat");
-    await expect(creator).toContainText("[Nama pembuat]");
-    await expect(creator.getByRole("link")).toHaveCount(0);
-    await expect(page.locator("#teknologi")).toContainText("[Tautan GitHub]");
+    await expect(creator).toContainText("Fahnur Qoirul Anwar");
+    await expect(creator).not.toContainText("[");
+    await expect(creator.getByRole("link", { name: "fahnurqoirul15@gmail.com" })).toHaveAttribute(
+      "href",
+      "mailto:fahnurqoirul15@gmail.com",
+    );
+    await expect(
+      creator.getByRole("link", { name: "https://portofolio-frontend-six.vercel.app" }),
+    ).toHaveAttribute("href", "https://portofolio-frontend-six.vercel.app");
+    await expect(
+      page.locator("#teknologi").getByRole("link", { name: "https://github.com/Mollywell00/pita-merah" }),
+    ).toHaveAttribute("href", "https://github.com/Mollywell00/pita-merah");
   });
 });
 

@@ -244,7 +244,9 @@ test.describe("design system", () => {
     const map = examples.locator("article#r10");
     await map.scrollIntoViewIfNeeded();
     await expect(map.locator("[data-province-map]")).toBeVisible();
-    await expect(map).toContainText("disorot: Jawa Barat");
+    // National data: no province is chosen, so none is outlined.
+    await expect(map).not.toContainText("disorot");
+    await expect(map.locator("[data-selected-province]")).toHaveCount(0);
   });
 
   test("the empty value reads as 'Data tidak tersedia'", async ({ page }) => {

@@ -426,12 +426,12 @@ export default function DesignSystemPage() {
         <div className="grid grid-cols-12 gap-6">
           <R12Card filters={DEFAULT_FILTERS} className="col-span-12 lg:col-span-6" />
           <HeadlineCard id="r13" codes={["3200"]} year={null} />
-          <R10Card filters={{ region: "3200", year: null }} className="col-span-12" />
+          <R10Card filters={DEFAULT_FILTERS} className="col-span-12" />
         </div>
         <p className="text-xs text-muted-foreground">
           Kartu R12: bar horizontal satu warna. Kartu R13 dari profil provinsi: strip titik dengan Jawa Barat
-          sebagai emphasis. Kartu R10: peta choropleth sekuensial dengan daftar peringkat, Jawa Barat disorot.
-          Data per {formatDate(getRelation("r10").generatedAt)}.
+          sebagai emphasis. Kartu R10: peta choropleth sekuensial dengan daftar peringkat, data nasional tanpa
+          provinsi disorot. Data per {formatDate(getRelation("r10").generatedAt)}.
         </p>
       </Section>
     </div>

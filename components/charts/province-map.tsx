@@ -56,6 +56,8 @@ const SHADOW_BLUR_PX = 3;
 const SHADOW_OFFSET_PX = 2;
 const BORDER_PX = 1;
 const OUTLINE_PX = 2;
+/** The filter's province has a dashed outline, so it does not read as hovered (solid, lifted). */
+const SELECTED_DASH = "5 3";
 const ACTIVE_OUTLINE_PX = 2.5;
 const HALO_PX = 2; // surface-colored band under an outline, so it reads on dark fills too
 const HATCH_SIZE = 6;
@@ -312,12 +314,13 @@ export function ProvinceMap({
   }
 
   /** Outline of one province: inland borders (area clipped to land) + its coast (land clipped to area). */
-  function outline(land: string, province: GeoProvince, clipId: string, strokeWidth: number) {
-    const lines = (stroke: string, width: number) => {
+  function outline(land: string, province: GeoProvince, clipId: string, strokeWidth: number, dash?: string) {
+    const lines = (stroke: string, width: number, dashArray?: string) => {
       const props = {
         fill: "none",
         stroke,
         strokeWidth: width,
+        strokeDasharray: dashArray,
         strokeLinejoin: "round" as const,
         vectorEffect: "non-scaling-stroke" as const,
       };
@@ -331,7 +334,7 @@ export function ProvinceMap({
     return (
       <>
         {lines("var(--viz-surface)", strokeWidth + HALO_PX * 2)}
-        {lines("var(--foreground)", strokeWidth)}
+        {lines("var(--foreground)", strokeWidth, dash)}
       </>
     );
   }
@@ -457,8 +460,8 @@ export function ProvinceMap({
             </g>
 
             {selectedProvince && selectedProvince.code !== activeCode && (
-              <g pointerEvents="none" aria-hidden>
-                {outline(geo.land, selectedProvince, ids.selected, OUTLINE_PX)}
+              <g pointerEvents="none" aria-hidden data-selected-province={selectedProvince.code}>
+                {outline(geo.land, selectedProvince, ids.selected, OUTLINE_PX, SELECTED_DASH)}
               </g>
             )}
 

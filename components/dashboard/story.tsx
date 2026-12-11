@@ -55,7 +55,7 @@ function StepCard({ step, number, region, year }: StoryProps & { step: StoryStep
   return (
     <li
       id={step.id}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6"
+      className="flex scroll-mt-24 flex-col gap-4 spotlight-card rounded-lg border bg-card p-4 sm:p-6"
       data-story-step={step.id}
     >
       <div className="flex items-start gap-3">
@@ -174,7 +174,7 @@ function Explore({ region, year }: StoryProps) {
           {THEMES.map((theme) => (
             <li
               key={theme.slug}
-              className="relative flex flex-col gap-2 rounded-lg border bg-card p-4 sm:p-5"
+              className="relative flex flex-col gap-2 spotlight-card rounded-lg border bg-card p-4 sm:p-5"
             >
               <h3 className="font-semibold">
                 <Link
@@ -200,7 +200,7 @@ function Explore({ region, year }: StoryProps) {
           {shortcuts.map((shortcut) => (
             <li
               key={shortcut.label}
-              className="relative flex flex-col gap-1 rounded-lg border bg-card p-4 sm:p-5"
+              className="relative flex flex-col gap-1 spotlight-card rounded-lg border bg-card p-4 sm:p-5"
             >
               <Link
                 href={shortcut.href}

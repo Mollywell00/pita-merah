@@ -68,7 +68,7 @@ export function ProvinceSections({ codes, year }: SectionsProps) {
 }
 
 const CARD_CLASS =
-  "col-span-12 flex scroll-mt-24 flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6 lg:col-span-6";
+  "col-span-12 flex scroll-mt-24 flex-col gap-4 spotlight-card rounded-lg border bg-card p-4 sm:p-6 lg:col-span-6";
 
 function NationalOnlyCard({
   id,

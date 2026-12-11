@@ -245,7 +245,7 @@ export default function MethodologyPage() {
                     key={id}
                     id={`metode-${id}`}
                     aria-labelledby={`metode-${id}-judul`}
-                    className="flex scroll-mt-24 flex-col gap-2 rounded-lg border bg-card p-4 text-sm sm:p-5"
+                    className="flex scroll-mt-24 flex-col gap-2 spotlight-card rounded-lg border bg-card p-4 text-sm sm:p-5"
                   >
                     <p className="text-xs font-medium text-muted-foreground">
                       R{Number(id.slice(1))} · {definition.title}

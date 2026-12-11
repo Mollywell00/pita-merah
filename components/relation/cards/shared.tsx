@@ -34,7 +34,7 @@ export function RelationNoticeCard({ id, national = false, message, icon, classN
       id={id}
       aria-labelledby={`${id}-question`}
       className={cn(
-        "col-span-12 flex scroll-mt-24 flex-col gap-3 rounded-lg border bg-card p-4 sm:p-6",
+        "col-span-12 flex scroll-mt-24 flex-col gap-3 spotlight-card rounded-lg border bg-card p-4 sm:p-6",
         className,
       )}
     >

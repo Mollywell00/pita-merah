@@ -46,7 +46,10 @@ export function RelationCard({
     <article
       id={id}
       aria-labelledby={headingId}
-      className={cn("flex scroll-mt-24 flex-col gap-5 rounded-lg border bg-card p-4 sm:p-6", className)}
+      className={cn(
+        "flex scroll-mt-24 flex-col gap-5 spotlight-card rounded-lg border bg-card p-4 sm:p-6",
+        className,
+      )}
     >
       <header className="flex flex-col gap-2">
         {national && (

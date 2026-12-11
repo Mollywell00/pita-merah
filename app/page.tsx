@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { sourceText } from "@/components/dashboard/story";
+import { WaveBackground } from "@/components/landing/wave-background";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteLogo } from "@/components/shell/site-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -135,7 +136,9 @@ export default function HomePage() {
   const relationCount = THEMES.flatMap((theme) => theme.relations).length;
 
   return (
-    <>
+    // isolate: the waves sit behind the content of this page, above the body background.
+    // overflow-x-clip: the full-width wave band never makes the page scroll sideways.
+    <div className="relative isolate flex flex-1 flex-col overflow-x-clip">
       <header className="mx-auto flex w-full max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
         <SiteLogo />
         <div className="flex items-center gap-2">
@@ -146,7 +149,7 @@ export default function HomePage() {
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-20 px-4 pt-12 pb-20 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6">
+        <div className="relative flex flex-col gap-6 pb-40">
           <h1 className="text-display font-semibold tracking-tight">Benang Merah</h1>
           <p className="max-w-2xl text-xl">Temukan hubungan antar data statistik Indonesia.</p>
           <p className="max-w-2xl text-lg text-muted-foreground">
@@ -164,6 +167,7 @@ export default function HomePage() {
               Lihat profil provinsi
             </Link>
           </div>
+          <WaveBackground />
         </div>
 
         <Section id="masalah" title="Datanya ada, hubungannya sulit dilihat">
@@ -182,7 +186,10 @@ export default function HomePage() {
         <Section id="fitur" title="Apa yang bisa Anda lakukan">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature) => (
-              <li key={feature.title} className="flex flex-col gap-2 rounded-lg border bg-card p-5">
+              <li
+                key={feature.title}
+                className="flex flex-col gap-2 spotlight-card rounded-lg border bg-card p-5"
+              >
                 <feature.icon className="size-5 text-muted-foreground" aria-hidden />
                 <h3 className="font-semibold">{feature.title}</h3>
                 <p className="text-sm text-muted-foreground">{feature.text}</p>
@@ -202,7 +209,10 @@ export default function HomePage() {
             {THEMES.map((theme) => {
               const fact = previews[theme.slug];
               return (
-                <li key={theme.slug} className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:p-6">
+                <li
+                  key={theme.slug}
+                  className="flex flex-col gap-4 spotlight-card rounded-lg border bg-card p-5 sm:p-6"
+                >
                   <div className="flex flex-col gap-1">
                     <h3 className="text-lg font-semibold">{theme.title}</h3>
                     <p className="text-sm text-muted-foreground">{theme.description}</p>
@@ -236,7 +246,10 @@ export default function HomePage() {
         <Section id="cara-kerja" title="Cara kerja">
           <ol className="grid gap-4 md:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="flex flex-col gap-2 rounded-lg border bg-card p-5">
+              <li
+                key={step.title}
+                className="flex flex-col gap-2 spotlight-card rounded-lg border bg-card p-5"
+              >
                 <div className="flex items-center gap-2">
                   <span
                     className="flex size-7 items-center justify-center rounded-full border text-sm font-semibold tabular"
@@ -262,15 +275,15 @@ export default function HomePage() {
 
         <Section id="transparansi" title="Transparansi data">
           <dl className="grid gap-4 sm:grid-cols-3">
-            <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
+            <div className="flex flex-col gap-1 spotlight-card rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Sumber</dt>
               <dd className="text-2xl font-semibold tracking-tight">{catalog.length} data BPS</dd>
             </div>
-            <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
+            <div className="flex flex-col gap-1 spotlight-card rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Data terakhir diolah</dt>
               <dd className="text-2xl font-semibold tracking-tight">{formatDate(meta.generatedAt)}</dd>
             </div>
-            <div className="flex flex-col gap-1 rounded-lg border bg-card p-5">
+            <div className="flex flex-col gap-1 spotlight-card rounded-lg border bg-card p-5">
               <dt className="text-sm text-muted-foreground">Pembaruan BPS terbaru</dt>
               <dd className="text-2xl font-semibold tracking-tight">{formatDate(newestRelease)}</dd>
             </div>
@@ -350,6 +363,6 @@ export default function HomePage() {
         </Section>
       </main>
       <SiteFooter dataUpdatedAt={meta.generatedAt} />
-    </>
+    </div>
   );
 }

@@ -196,6 +196,88 @@
   opacity: 0.6;
 }
 
+/*
+ * Cursor spotlight (components/theme/cursor-spotlight.tsx): a light at the mouse position on the
+ * page background, a slightly larger one inside the card under the cursor, and a bright edge on
+ * that card's border. Mouse only, and off with reduced motion.
+ * The fill strengths are the highest that keep foreground and muted text at >= 4.6:1 on card and
+ * background (computed per mode). The edge light is on the border only, never behind text.
+ */
+@property --spot-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+:root {
+  --spot-page: 12%;
+  --spot-card: 14%;
+  --spot-edge: 70%;
+}
+.dark {
+  --spot-page: 18%;
+  --spot-card: 20%;
+  --spot-edge: 80%;
+}
+.cursor-spotlight {
+  display: none;
+}
+/* Containing block for the edge light; it does not move the card. */
+.spotlight-card {
+  position: relative;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-spotlight {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in oklab, var(--primary) var(--spot-alpha), transparent),
+      transparent 70%
+    );
+    transition: --spot-alpha 200ms ease-out;
+  }
+  .cursor-spotlight[data-active] {
+    --spot-alpha: var(--spot-page);
+  }
+  .spotlight-card {
+    background-image: radial-gradient(
+      400px circle at var(--card-x, 50%) var(--card-y, 50%),
+      color-mix(in oklab, var(--primary) var(--spot-alpha), transparent),
+      transparent 70%
+    );
+    transition: --spot-alpha 200ms ease-out;
+  }
+  .spotlight-card:hover {
+    --spot-alpha: var(--spot-card);
+  }
+  /* Edge light: the same circle, masked to the 1px border ring. */
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      400px circle at var(--card-x, 50%) var(--card-y, 50%),
+      color-mix(in oklab, var(--primary) var(--spot-edge), transparent),
+      transparent 60%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+    pointer-events: none;
+  }
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
 /* Province map: the active province rises out of its place (ProvinceMap sets --map-lift in SVG units). */
 @keyframes map-lift {
   from {

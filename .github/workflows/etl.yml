@@ -1,0 +1,94 @@
+# Scheduled ETL: fetch BPS data every night and commit it only when the data changed.
+# A push to main then triggers a new Vercel build, so the website shows the new data.
+#
+# Setup (once): Settings → Secrets and variables → Actions → New repository secret
+#   Name: BPS_API_KEY   Value: the key from the BPS developer page
+# Scheduled runs use the workflow file on the default branch (main).
+
+name: ETL harian
+
+on:
+  schedule:
+    - cron: "0 20 * * *" # 20:00 UTC = 03:00 WIB, every day (GitHub can start a few minutes late)
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+# Least privilege: the job may push commits, nothing else.
+permissions:
+  contents: write
+
+# One ETL run at a time. A second run waits, so two runs never push at the same moment.
+concurrency:
+  group: etl
+  cancel-in-progress: false
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # stop a run that hangs on a slow BPS API
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22 # package.json "engines": >=22.12
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check that the BPS API key secret exists
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+        run: |
+          if [ -z "$BPS_API_KEY" ]; then
+            echo "::error::Secret BPS_API_KEY is missing. Add it in Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      # Exit code 1 when any indicator fails. Failed indicators keep their previous file,
+      # so the next steps still save the indicators that succeeded. The last step marks the run as failed.
+      - name: Run ETL
+        id: etl
+        continue-on-error: true
+        env:
+          BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
+        run: npm run etl
+
+      # git status (not git diff) also sees new, untracked files.
+      - name: Check for changed data
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain -- data/processed)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short -- data/processed
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No data changed. Nothing to commit."
+          fi
+
+      # Do not commit data that breaks the website: unit tests check the JSON schema,
+      # the build renders every page.
+      - name: Test and build with the new data
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm test
+          npm run build
+
+      - name: Commit and push the new data
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed
+          git commit -m "chore(data): update BPS data"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      # Red run = GitHub sends an email to the person who last changed the schedule.
+      - name: Fail the run when an indicator failed
+        if: steps.etl.outcome == 'failure'
+        run: |
+          echo "::error::One or more indicators failed. Their previous files were kept. See the Run ETL step log."
+          exit 1

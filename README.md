@@ -60,6 +60,7 @@ API BPS ──► ETL (Node, di luar website) ──► data/processed/*.json �
 
 - **ETL** (`etl/`) mengambil data dari API BPS, memeriksa kualitasnya, lalu menghitung 13 relasi. Jika pemeriksaan gagal, file lama tidak ditimpa.
 - **Website** (`app/`) hanya membaca file JSON hasil ETL. Browser tidak pernah memanggil API BPS.
+- **Pembaruan otomatis** (`.github/workflows/etl.yml`) menjalankan ETL setiap hari pukul 03.00 WIB. Jika data berubah dan lolos test serta build, workflow membuat commit ke `main`. Commit itu memicu build baru di Vercel.
 - **Peta** (`scripts/build-province-map.ts`) dibuat sekali dari batas provinsi OpenStreetMap dan daratan Natural Earth, lalu disimpan di `public/geo/`.
 
 ## Keputusan teknis
@@ -67,6 +68,8 @@ API BPS ──► ETL (Node, di luar website) ──► data/processed/*.json �
 | Keputusan | Alasan |
 |---|---|
 | ETL terpisah dari website | API key tidak pernah sampai ke browser. Website tetap jalan jika API BPS lambat atau mati. |
+| ETL hanya menulis file jika datanya berubah | Waktu pengambilan berubah di setiap run. Jika hanya waktu yang berubah, file lama dipakai, jadi run tanpa data baru tidak membuat commit dan deploy. |
+| Data baru = commit = build baru | Website membaca JSON saat build. Satu commit data memicu satu deploy, jadi endpoint revalidasi tidak dibutuhkan. |
 | Data kosong = `null`, tidak pernah `0` | `0` adalah angka. Data kosong tampil "—" dengan keterangan "Data tidak tersedia". |
 | Kalimat jawaban dibuat dari data | Teks selalu sesuai angka terbaru. Kata "cenderung" dan "berhubungan", tidak pernah "menyebabkan". |
 | Tidak ada grafik dua sumbu Y | Dua sumbu mudah menyesatkan. Dua satuan berbeda = dua grafik kecil atau indeks (= 100). |
@@ -127,6 +130,25 @@ npm run etl -- --only=poverty_rate   # sebagian data
 npm run etl -- --relations-only      # hitung ulang relasi dari file yang ada, tanpa memanggil BPS
 ```
 
+Di akhir run, ETL mencetak status setiap file: `new` (berubah), `same` (data sama, file tidak ditulis), atau `FAIL` (file lama tetap dipakai).
+
+### Pembaruan otomatis (GitHub Actions)
+
+Workflow `.github/workflows/etl.yml` berjalan setiap hari pukul 20.00 UTC (03.00 WIB):
+
+1. Jalankan ETL dengan key dari GitHub Secret.
+2. Jika tidak ada file yang berubah, berhenti tanpa commit.
+3. Jika ada file yang berubah, jalankan `npm test` dan `npm run build`.
+4. Jika keduanya lulus, buat commit `chore(data): update BPS data` ke `main`.
+5. Jika satu indikator gagal, indikator lain tetap disimpan. Run ditandai gagal, dan GitHub mengirim email.
+
+Persiapan satu kali:
+
+1. Buka Settings → Secrets and variables → Actions di repo GitHub.
+2. Tambahkan secret `BPS_API_KEY`.
+3. Pastikan file workflow ada di `main`. Jadwal hanya berjalan dari branch default.
+4. Jalankan sekali dari tab Actions → ETL harian → Run workflow.
+
 ### Perintah lain
 
 | Perintah | Fungsi |
@@ -157,8 +179,9 @@ Sudah selesai: ETL, 13 relasi, 4 halaman tema, profil dan perbandingan provinsi,
 
 Belum dibuat:
 - Deploy ke Vercel.
-- Workflow ETL terjadwal (GitHub Actions). Sampai workflow ini ada, data diperbarui dengan menjalankan `npm run etl` secara manual.
-- Endpoint `/api/revalidate`. Variabel `REVALIDATE_SECRET` di `.env.example` disiapkan untuk endpoint ini.
+- Aktivasi workflow ETL terjadwal. File workflow sudah ada. Workflow mulai berjalan setelah repo ada di GitHub dan secret `BPS_API_KEY` diisi.
+
+Tidak dibuat: endpoint `/api/revalidate`. Setiap commit data sudah memicu build baru. Variabel `REVALIDATE_SECRET` di `.env.example` belum dipakai.
 
 ## Sumber data dan lisensi
 

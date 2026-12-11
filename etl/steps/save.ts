@@ -26,6 +26,50 @@ export function serializeRelation(file: RelationFile): string {
   return serializeWithRows(file, "rows");
 }
 
+// The timestamp field gets a new value on every run. True when `next` equals the previous
+// file text apart from that field, so the ETL can keep the file and Git stays clean when
+// BPS has no new data (the scheduled workflow commits only real changes).
+// CRLF is read as LF: Git on Windows (core.autocrlf) checks files out with CRLF.
+export function isUnchanged<T extends object>(
+  next: T,
+  previousText: string | null,
+  timestampKey: keyof T & string,
+  serialize: (file: T) => string,
+): boolean {
+  if (previousText === null) return false;
+  const text = previousText.replace(/\r\n/g, "\n");
+  let previous: Record<string, unknown>;
+  try {
+    previous = JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    return false;
+  }
+  return serialize({ ...next, [timestampKey]: previous[timestampKey] }) === text;
+}
+
+async function readText(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+// Writes `file` unless only its timestamp changed. Returns true when the file on disk changed.
+async function writeIfChanged<T extends object>(
+  dir: string,
+  name: string,
+  file: T,
+  timestampKey: keyof T & string,
+  serialize: (file: T) => string,
+): Promise<boolean> {
+  const path = resolve(dir, name);
+  if (isUnchanged(file, await readText(path), timestampKey, serialize)) return false;
+  await mkdir(dir, { recursive: true });
+  await writeFile(path, serialize(file), "utf8");
+  return true;
+}
+
 export async function readIndicator(id: string): Promise<IndicatorFile | null> {
   try {
     return JSON.parse(await readFile(resolve(INDICATOR_DIR, `${id}.json`), "utf8")) as IndicatorFile;
@@ -34,16 +78,16 @@ export async function readIndicator(id: string): Promise<IndicatorFile | null> {
   }
 }
 
-export async function writeIndicator(file: IndicatorFile): Promise<void> {
-  await mkdir(INDICATOR_DIR, { recursive: true });
-  await writeFile(resolve(INDICATOR_DIR, `${file.id}.json`), serializeIndicator(file), "utf8");
+// Returns true when the file on disk changed, false when only `fetchedAt` would change.
+export async function writeIndicator(file: IndicatorFile): Promise<boolean> {
+  return writeIfChanged(INDICATOR_DIR, `${file.id}.json`, file, "fetchedAt", serializeIndicator);
 }
 
 // Writes a relation file. Callers write only after the quality checks pass,
 // so a failed run never replaces the previous, valid file.
-export async function writeRelation(file: RelationFile): Promise<void> {
-  await mkdir(RELATION_DIR, { recursive: true });
-  await writeFile(resolve(RELATION_DIR, `${file.id}.json`), serializeRelation(file), "utf8");
+// Returns true when the file on disk changed, false when only `generatedAt` would change.
+export async function writeRelation(file: RelationFile): Promise<boolean> {
+  return writeIfChanged(RELATION_DIR, `${file.id}.json`, file, "generatedAt", serializeRelation);
 }
 
 export async function readRelation(id: RelationId): Promise<RelationFile | null> {
@@ -61,8 +105,15 @@ export type MetaEntry = Pick<
   observationCount: number;
 };
 
+type MetaFile = { generatedAt: string; indicators: MetaEntry[] };
+
+export function serializeMeta(meta: MetaFile): string {
+  return `${JSON.stringify(meta, null, 2)}\n`;
+}
+
 // Rebuilds data/processed/meta.json from every indicator file on disk.
-export async function writeMeta(): Promise<MetaEntry[]> {
+// `generatedAt` changes only when an entry changes.
+export async function writeMeta(): Promise<{ entries: MetaEntry[]; changed: boolean }> {
   await mkdir(INDICATOR_DIR, { recursive: true });
   const names = (await readdir(INDICATOR_DIR)).filter((name) => name.endsWith(".json")).sort();
   const entries: MetaEntry[] = [];
@@ -80,10 +131,7 @@ export async function writeMeta(): Promise<MetaEntry[]> {
       observationCount: file.observations.length,
     });
   }
-  await writeFile(
-    resolve(PROCESSED_DIR, "meta.json"),
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), indicators: entries }, null, 2)}\n`,
-    "utf8",
-  );
-  return entries;
+  const meta: MetaFile = { generatedAt: new Date().toISOString(), indicators: entries };
+  const changed = await writeIfChanged(PROCESSED_DIR, "meta.json", meta, "generatedAt", serializeMeta);
+  return { entries, changed };
 }

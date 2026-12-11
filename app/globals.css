@@ -197,6 +197,16 @@
 }
 
 /*
+ * Smooth scrolling for in-page links, only while a page renders <SmoothScroll /> (/metodologi).
+ * <html data-scroll-behavior="smooth"> lets Next.js turn it off during route changes and back/forward.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smooth-scroll] {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
  * Cursor spotlight (components/theme/cursor-spotlight.tsx): a light at the mouse position on the
  * page background, a slightly larger one inside the card under the cursor, and a bright edge on
  * that card's border. Mouse only, and off with reduced motion.

@@ -12,8 +12,17 @@ async function moveUntilActive(page: Page, x: number, y: number) {
   }).toPass();
 }
 
+/**
+ * The first card that stays: /dashboard first shows the PPR fallback, then hides it when the
+ * streamed content arrives. Wait for the stream, or the test may pick a card that disappears.
+ */
+async function firstCard(page: Page) {
+  await page.waitForLoadState("networkidle");
+  return page.locator(".spotlight-card:visible").first();
+}
+
 async function hoverFirstCard(page: Page) {
-  const card = page.locator(".spotlight-card:visible").first();
+  const card = await firstCard(page);
   const box = await card.boundingBox();
   if (!box) throw new Error("No visible spotlight card");
   await moveUntilActive(page, box.x + 40, box.y + 30);
@@ -61,8 +70,8 @@ test.describe("cursor spotlight", () => {
 
   test("the edge light is off when the card is not hovered", async ({ page }) => {
     await page.goto("/dashboard");
+    const card = await firstCard(page);
     await moveUntilActive(page, 5, 5);
-    const card = page.locator(".spotlight-card:visible").first();
     expect(await card.evaluate((el) => getComputedStyle(el, "::before").opacity)).toBe("0");
   });
 
@@ -79,8 +88,7 @@ test.describe("cursor spotlight", () => {
   test("is off with prefers-reduced-motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/dashboard");
-    await page.waitForLoadState("networkidle");
-    const card = page.locator(".spotlight-card:visible").first();
+    const card = await firstCard(page);
     await card.hover();
     await expect(page.locator(".cursor-spotlight")).toHaveCSS("display", "none");
     await expect(page.locator(".cursor-spotlight")).not.toHaveAttribute("data-active");

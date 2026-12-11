@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SmoothScroll } from "@/components/shell/smooth-scroll";
 import { findRelation } from "@/etl/relations/registry";
 import { getIndicatorCatalog, getRelation } from "@/lib/data";
 import { STRENGTH_LABELS } from "@/lib/stats";
@@ -68,6 +69,7 @@ export default function MethodologyPage() {
 
   return (
     <div className="flex flex-col gap-10">
+      <SmoothScroll />
       <div className="flex flex-col gap-2">
         <h1 className="text-heading font-semibold tracking-tight">Metodologi</h1>
         <p className="max-w-prose text-muted-foreground">

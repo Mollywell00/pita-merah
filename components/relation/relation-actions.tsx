@@ -11,13 +11,15 @@ const COPIED_RESET_MS = 2000;
 type RelationActionsProps = {
   /** id of the card element; also the URL hash of the copied link. */
   cardId: string;
+  /** Download name without extension; it says what the file holds (lib/export-filename.ts). */
+  fileName: string;
   title: string;
   /** Source line printed under the PNG. */
   sourceLine: string;
   csv: CsvData;
 };
 
-export function RelationActions({ cardId, title, sourceLine, csv }: RelationActionsProps) {
+export function RelationActions({ cardId, fileName, title, sourceLine, csv }: RelationActionsProps) {
   const [status, setStatus] = useState<string>("");
   const [copied, setCopied] = useState(false);
 
@@ -32,7 +34,7 @@ export function RelationActions({ cardId, title, sourceLine, csv }: RelationActi
         background: styles.getPropertyValue("--viz-surface").trim(),
         textColor: styles.getPropertyValue("--foreground").trim(),
       });
-      downloadBlob(blob, `${cardId}.png`);
+      downloadBlob(blob, `${fileName}.png`);
       setStatus("Gambar PNG diunduh.");
     } catch {
       setStatus("Gambar gagal dibuat.");
@@ -40,7 +42,7 @@ export function RelationActions({ cardId, title, sourceLine, csv }: RelationActi
   }
 
   function exportCsv() {
-    downloadBlob(new Blob([CSV_BOM + toCsv(csv)], { type: "text/csv;charset=utf-8" }), `${cardId}.csv`);
+    downloadBlob(new Blob([CSV_BOM + toCsv(csv)], { type: "text/csv;charset=utf-8" }), `${fileName}.csv`);
     setStatus("Data CSV diunduh.");
   }
 

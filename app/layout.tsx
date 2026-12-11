@@ -24,7 +24,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The theme script changes the class before hydration, so React must not warn about it.
-    <html lang="id" className={`${plexSans.variable} h-full`} suppressHydrationWarning>
+    // data-scroll-behavior: Next.js skips smooth scrolling on route changes (see globals.css).
+    <html
+      lang="id"
+      className={`${plexSans.variable} h-full`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <ThemeScript />
       </head>

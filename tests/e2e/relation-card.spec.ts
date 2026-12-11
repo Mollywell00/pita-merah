@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const CARD = "#r12"; // R12 card on /design-system
+// The download name says what the file holds: relation, region scope, period (lib/export-filename.ts).
+const FILE_NAME = /^benang-merah_r12_pendidikan-dan-upah_indonesia_[a-z]{3}-\d{4}$/;
 
 test.describe("relation card", () => {
   test.beforeEach(async ({ page }) => {
@@ -33,7 +35,8 @@ test.describe("relation card", () => {
     const download = page.waitForEvent("download");
     await page.locator(CARD).getByRole("button", { name: "Unduh CSV" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("r12.csv");
+    expect(file.suggestedFilename()).toMatch(/\.csv$/);
+    expect(file.suggestedFilename().replace(/\.csv$/, "")).toMatch(FILE_NAME);
     const text = await (await file.createReadStream()).toArray();
     const csv = Buffer.concat(text).toString("utf8");
     expect(csv).toContain("kode_wilayah,wilayah,periode,pendidikan,upah_rupiah_per_bulan");
@@ -44,9 +47,33 @@ test.describe("relation card", () => {
     const download = page.waitForEvent("download");
     await page.locator(CARD).getByRole("button", { name: "Unduh PNG" }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toBe("r12.png");
+    expect(file.suggestedFilename()).toMatch(/\.png$/);
+    expect(file.suggestedFilename().replace(/\.png$/, "")).toMatch(FILE_NAME);
     const bytes = Buffer.concat(await (await file.createReadStream()).toArray());
     expect(bytes.subarray(1, 4).toString("latin1")).toBe("PNG");
+  });
+
+  test("names the PNG and the CSV of one card alike", async ({ page }) => {
+    const names: string[] = [];
+    for (const button of ["Unduh PNG", "Unduh CSV"]) {
+      const download = page.waitForEvent("download");
+      await page.locator(CARD).getByRole("button", { name: button }).click();
+      names.push((await download).suggestedFilename().replace(/\.(png|csv)$/, ""));
+    }
+    expect(names[0]).toBe(names[1]);
+  });
+
+  test("names a cross-province file after all provinces, whatever province is selected", async ({ page }) => {
+    await page.goto("/tema/kesejahteraan?provinsi=3200&periode=2023");
+    const button = page.locator("#r01:visible").getByRole("button", { name: "Unduh CSV" });
+    // A click before hydration does nothing: click again until the download starts.
+    let name = "";
+    await expect(async () => {
+      const download = page.waitForEvent("download", { timeout: 1_000 });
+      await button.click();
+      name = (await download).suggestedFilename();
+    }).toPass();
+    expect(name).toBe("benang-merah_r01_pendidikan-dan-kemiskinan_38-provinsi-dan-indonesia_2023.csv");
   });
 });
 

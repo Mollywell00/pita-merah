@@ -2,14 +2,17 @@
 
 import { Globe } from "lucide-react";
 import type { ReactNode } from "react";
+import type { RelationId } from "@/etl/lib/types";
+import { findRelation } from "@/etl/relations/registry";
 import type { CsvData } from "@/lib/csv";
+import { exportFileName } from "@/lib/export-filename";
 import { cn } from "@/lib/utils";
 import { RelationActions } from "./relation-actions";
 import { RelationMeta, type RelationSource } from "./relation-meta";
 import { RelationView } from "./relation-view";
 
 type RelationCardProps = {
-  id: string;
+  id: RelationId;
   /** Card title, always a question (PERATURAN-PROYEK.md § 10 rule 1). */
   question: string;
   /** Answer sentence, generated from the data, never written by hand (§ 10 rule 2). */
@@ -68,6 +71,7 @@ export function RelationCard({
         <RelationMeta sources={sources} period={period} unit={unit} notes={notes} />
         <RelationActions
           cardId={id}
+          fileName={exportFileName(id, findRelation(id).title, csv)}
           title={question}
           sourceLine={`Sumber: BPS · ${period} · Benang Merah (bukan layanan resmi BPS)`}
           csv={csv}

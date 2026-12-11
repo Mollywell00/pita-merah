@@ -15,6 +15,31 @@ test.describe("methodology", () => {
     await expect(page.getByRole("link", { name: /lisensi ODbL/ })).toHaveAttribute("target", "_blank");
   });
 
+  test("in-page links scroll smoothly, on this page only", async ({ page }, testInfo) => {
+    const scrollBehavior = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+    await page.goto("/metodologi");
+    await expect.poll(scrollBehavior).toBe("smooth");
+
+    await page.getByRole("navigation", { name: "Di halaman ini" }).getByRole("link").last().click();
+    await expect(page).toHaveURL(/#peta$/);
+    await expect(page.locator("#peta")).toBeInViewport();
+
+    // The page is left by client navigation: the smooth scrolling ends with it.
+    if (testInfo.project.name === "desktop") {
+      await page.locator("aside").getByRole("link", { name: "Dashboard", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard$/, NAVIGATION);
+      await expect.poll(scrollBehavior).toBe("auto");
+    }
+  });
+
+  test("in-page links do not scroll smoothly with prefers-reduced-motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/metodologi");
+    await expect(page.locator("html")).toHaveAttribute("data-smooth-scroll", "");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+  });
+
   test("a method card links to its relation card", async ({ page }) => {
     await page.goto("/metodologi");
     await page

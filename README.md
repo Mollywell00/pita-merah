@@ -4,8 +4,6 @@ Dashboard yang menghubungkan data statistik Indonesia: pendidikan, pekerjaan, up
 
 > **Bukan layanan resmi BPS.** Benang Merah mengolah data publik BPS. Hubungan antar data yang ditampilkan bukan sebab-akibat.
 
-Proyek ini tidak punya website demo. Jalankan proyek di komputer sendiri, lihat [Menjalankan secara lokal](#menjalankan-secara-lokal).
-
 ---
 
 ## Masalah

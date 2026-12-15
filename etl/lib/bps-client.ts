@@ -45,16 +45,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+// HTTP 429 = BPS rate limit. The request is sent again after a pause, up to MAX_ATTEMPTS in total.
+export const MAX_ATTEMPTS = 4;
+const RETRY_BASE_MS = 2_000;
+const RETRY_MAX_MS = 30_000;
+const HTTP_TOO_MANY_REQUESTS = 429;
+
+/**
+ * Pause before retry number `attempt` (1-based): the Retry-After header in seconds when BPS sends it,
+ * else 2 s, 4 s, 8 s. Never longer than 30 s.
+ */
+export function retryDelayMs(attempt: number, retryAfter: string | null): number {
+  const seconds = retryAfter === null || retryAfter.trim() === "" ? Number.NaN : Number(retryAfter);
+  const ms = Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : RETRY_BASE_MS * 2 ** (attempt - 1);
+  return Math.min(ms, RETRY_MAX_MS);
+}
+
+// Test seam: tests replace the network and the clock.
+export type BpsClientDeps = {
+  fetch: typeof fetch;
+  sleep: (ms: number) => Promise<void>;
+};
+
 // Calls one endpoint. `path` starts with "/" and excludes the "/key/{key}" segment.
 export async function bpsGet(
   path: string,
   query: Record<string, QueryValue> = {},
+  deps: Partial<BpsClientDeps> = {},
 ): Promise<Record<string, unknown>> {
+  const fetchFn = deps.fetch ?? fetch;
+  const wait = deps.sleep ?? sleep;
   const key = getApiKey();
   try {
-    const response = await fetch(buildUrl(path, key, query));
+    let response = await fetchFn(buildUrl(path, key, query));
+    for (let attempt = 1; response.status === HTTP_TOO_MANY_REQUESTS && attempt < MAX_ATTEMPTS; attempt++) {
+      const ms = retryDelayMs(attempt, response.headers.get("retry-after"));
+      // The path has no key in it, so it is safe to log.
+      console.warn(`       HTTP 429 for ${path}: retry ${attempt}/${MAX_ATTEMPTS - 1} in ${ms / 1000} s`);
+      await wait(ms);
+      response = await fetchFn(buildUrl(path, key, query));
+    }
     const body: unknown = await response.json();
-    await sleep(REQUEST_DELAY_MS);
+    await wait(REQUEST_DELAY_MS);
 
     if (!isRecord(body)) {
       throw new Error(`Unexpected body (HTTP ${response.status}) for ${path}`);

@@ -49,12 +49,15 @@ jobs:
 
       # Exit code 1 when any indicator fails. Failed indicators keep their previous file,
       # so the next steps still save the indicators that succeeded. The last step marks the run as failed.
+      # The log is also saved outside the repository, so the last step can show the failed lines.
+      # shell: bash adds "-o pipefail": the step keeps the exit code of npm, not of tee.
       - name: Run ETL
         id: etl
         continue-on-error: true
+        shell: bash
         env:
           BPS_API_KEY: ${{ secrets.BPS_API_KEY }}
-        run: npm run etl
+        run: npm run etl 2>&1 | tee "$RUNNER_TEMP/etl.log"
 
       # git status (not git diff) also sees new, untracked files.
       - name: Check for changed data
@@ -87,8 +90,29 @@ jobs:
           git push origin "HEAD:$GITHUB_REF_NAME"
 
       # Red run = GitHub sends an email to the person who last changed the schedule.
+      # Each "FAIL ..." and "Failed: ..." line of the ETL log becomes an annotation on the run page
+      # and a line in the job summary, so the cause shows without opening the Run ETL log.
+      # The ETL masks the API key in its errors, and GitHub masks secrets in logs.
       - name: Fail the run when an indicator failed
         if: steps.etl.outcome == 'failure'
+        shell: bash
         run: |
-          echo "::error::One or more indicators failed. Their previous files were kept. See the Run ETL step log."
+          log="$RUNNER_TEMP/etl.log"
+          lines="$(grep -E '^(FAIL|Failed:)' "$log" 2>/dev/null || true)"
+          if [ -z "$lines" ]; then
+            # No FAIL line: the ETL stopped early. Show the end of its log instead.
+            lines="$(tail -n 20 "$log" 2>/dev/null || echo "No ETL log found.")"
+          fi
+          while IFS= read -r line; do
+            # Escape the characters that workflow commands treat as special.
+            line="${line//'%'/'%25'}"
+            echo "::error title=ETL::$line"
+          done <<< "$lines"
+          {
+            echo "### ETL: one or more indicators failed"
+            echo "Their previous files were kept."
+            echo '```'
+            echo "$lines"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           exit 1

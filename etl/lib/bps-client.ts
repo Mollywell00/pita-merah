@@ -45,11 +45,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-// HTTP 429 = BPS rate limit. The request is sent again after a pause, up to MAX_ATTEMPTS in total.
+// Two kinds of failure are sent again after a pause, up to MAX_ATTEMPTS in total:
+// HTTP 429 (BPS rate limit) and network errors (connection reset, DNS, TLS, timeout).
+// Other HTTP errors are not retried: sending the same request again gives the same answer.
 export const MAX_ATTEMPTS = 4;
 const RETRY_BASE_MS = 2_000;
 const RETRY_MAX_MS = 30_000;
 const HTTP_TOO_MANY_REQUESTS = 429;
+// One request (answer and body) may take this long. A hanging connection then fails and is retried.
+export const REQUEST_TIMEOUT_MS = 60_000;
+
+/**
+ * True for errors of the network, not of BPS: fetch() rejects with TypeError("fetch failed")
+ * when the connection fails, reading the body rejects with TypeError("terminated") when it breaks,
+ * and AbortSignal.timeout() rejects with a TimeoutError.
+ */
+export function isNetworkError(error: unknown): boolean {
+  if (error instanceof TypeError) return error.message === "fetch failed" || error.message === "terminated";
+  return error instanceof Error && error.name === "TimeoutError";
+}
+
+// "fetch failed" alone does not say why. The cause holds the reason, such as ECONNRESET.
+export function describeError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause: unknown = error.cause;
+  if (!isRecord(cause)) return error.message;
+  const detail =
+    typeof cause.code === "string" ? cause.code : typeof cause.message === "string" ? cause.message : "";
+  return detail ? `${error.message} (${detail})` : error.message;
+}
 
 /**
  * Pause before retry number `attempt` (1-based): the Retry-After header in seconds when BPS sends it,
@@ -77,31 +101,54 @@ export async function bpsGet(
   const wait = deps.sleep ?? sleep;
   const key = getApiKey();
   try {
-    let response = await fetchFn(buildUrl(path, key, query));
-    for (let attempt = 1; response.status === HTTP_TOO_MANY_REQUESTS && attempt < MAX_ATTEMPTS; attempt++) {
-      const ms = retryDelayMs(attempt, response.headers.get("retry-after"));
-      // The path has no key in it, so it is safe to log.
-      console.warn(`       HTTP 429 for ${path}: retry ${attempt}/${MAX_ATTEMPTS - 1} in ${ms / 1000} s`);
-      await wait(ms);
-      response = await fetchFn(buildUrl(path, key, query));
-    }
-    const body: unknown = await response.json();
+    const { status, body } = await fetchWithRetry(path, buildUrl(path, key, query), key, fetchFn, wait);
     await wait(REQUEST_DELAY_MS);
 
     if (!isRecord(body)) {
-      throw new Error(`Unexpected body (HTTP ${response.status}) for ${path}`);
+      throw new Error(`Unexpected body (HTTP ${status}) for ${path}`);
     }
     // BPS can return HTTP 200 with an error or "not-available" status.
     if (body.status !== "OK") {
       throw new Error(
-        `BPS error for ${path}: HTTP ${response.status}, status=${String(body.status)}, ` +
+        `BPS error for ${path}: HTTP ${status}, status=${String(body.status)}, ` +
           `availability=${String(body["data-availability"])}`,
       );
     }
     return body;
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(maskKey(message, key));
+    throw new Error(maskKey(describeError(error), key));
+  }
+}
+
+// Sends one request and reads its JSON body, with the retries described at MAX_ATTEMPTS.
+// After the last attempt it returns the last 429 answer, or throws the last network error.
+async function fetchWithRetry(
+  path: string,
+  url: string,
+  key: string,
+  fetchFn: BpsClientDeps["fetch"],
+  wait: BpsClientDeps["sleep"],
+): Promise<{ status: number; body: unknown }> {
+  for (let attempt = 1; ; attempt++) {
+    let reason: string;
+    let retryAfter: string | null = null;
+    try {
+      const response = await fetchFn(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      if (response.status !== HTTP_TOO_MANY_REQUESTS || attempt >= MAX_ATTEMPTS) {
+        return { status: response.status, body: await response.json() };
+      }
+      reason = "HTTP 429";
+      retryAfter = response.headers.get("retry-after");
+    } catch (error) {
+      if (!isNetworkError(error) || attempt >= MAX_ATTEMPTS) throw error;
+      reason = describeError(error);
+    }
+    const ms = retryDelayMs(attempt, retryAfter);
+    // The path has no key in it. The reason is masked in case an error cause quotes the URL.
+    console.warn(
+      `       ${maskKey(reason, key)} for ${path}: retry ${attempt}/${MAX_ATTEMPTS - 1} in ${ms / 1000} s`,
+    );
+    await wait(ms);
   }
 }
 

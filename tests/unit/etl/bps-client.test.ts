@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_ATTEMPTS, bpsGet, retryDelayMs } from "@/etl/lib/bps-client.ts";
+import { MAX_ATTEMPTS, bpsGet, isNetworkError, retryDelayMs } from "@/etl/lib/bps-client.ts";
 
 const TEST_KEY = "test-key-123";
 const OK_BODY = { status: "OK", "data-availability": "available", data: [] };
@@ -75,5 +75,60 @@ describe("bpsGet", () => {
     expect(fetch).toHaveBeenCalledTimes(MAX_ATTEMPTS);
     expect(console.warn).toHaveBeenCalledTimes(MAX_ATTEMPTS - 1);
     expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).not.toContain(TEST_KEY);
+  });
+
+  it("retries a network error and names its cause in the log", async () => {
+    const reset = new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockRejectedValueOnce(reset)
+      .mockResolvedValueOnce(reply(200, OK_BODY));
+    const sleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
+
+    await expect(bpsGet("/x", {}, { fetch, sleep })).resolves.toEqual(OK_BODY);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([2000, 400]);
+    expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).toContain("fetch failed (ECONNRESET) for /x");
+  });
+
+  it("gives every request a time limit", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(reply(200, OK_BODY));
+    const sleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
+
+    await bpsGet("/x", {}, { fetch, sleep });
+    expect(fetch.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("gives up on a network error after MAX_ATTEMPTS and shows the cause, not the key", async () => {
+    // A cause that quotes the URL, to check the key is masked in the log and in the error.
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async (url) => {
+      throw new TypeError("fetch failed", { cause: new Error(`connect ETIMEDOUT ${String(url)}`) });
+    });
+    const sleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
+
+    const error = await bpsGet("/x", {}, { fetch, sleep }).catch((caught: unknown) => caught as Error);
+    expect(error.message).toContain("fetch failed (connect ETIMEDOUT");
+    expect(error.message).not.toContain(TEST_KEY);
+    expect(fetch).toHaveBeenCalledTimes(MAX_ATTEMPTS);
+    expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).not.toContain(TEST_KEY);
+  });
+
+  it("does not retry an error that is not of the network", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response("<html>", { status: 200 }));
+    const sleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
+
+    // An HTML page instead of JSON: the same request gives the same page, so no retry.
+    await expect(bpsGet("/x", {}, { fetch, sleep })).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isNetworkError", () => {
+  it("accepts fetch, body and timeout failures only", () => {
+    expect(isNetworkError(new TypeError("fetch failed"))).toBe(true);
+    expect(isNetworkError(new TypeError("terminated"))).toBe(true);
+    expect(isNetworkError(new DOMException("The operation timed out.", "TimeoutError"))).toBe(true);
+    expect(isNetworkError(new TypeError("x is not a function"))).toBe(false);
+    expect(isNetworkError(new SyntaxError("Unexpected token <"))).toBe(false);
   });
 });

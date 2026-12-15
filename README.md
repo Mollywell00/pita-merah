@@ -4,8 +4,8 @@ Dashboard yang menghubungkan data statistik Indonesia: pendidikan, pekerjaan, up
 
 > **Bukan layanan resmi BPS.** Benang Merah mengolah data publik BPS. Hubungan antar data yang ditampilkan bukan sebab-akibat.
 
-- Demo: `[tautan demo, belum dipublikasikan]`
 - Kode sumber: `[tautan GitHub]`
+- Website demo: tidak ada. Jalankan proyek di komputer sendiri, lihat [Menjalankan secara lokal](#menjalankan-secara-lokal).
 
 ---
 
@@ -60,7 +60,7 @@ API BPS ──► ETL (Node, di luar website) ──► data/processed/*.json �
 
 - **ETL** (`etl/`) mengambil data dari API BPS, memeriksa kualitasnya, lalu menghitung 13 relasi. Jika pemeriksaan gagal, file lama tidak ditimpa.
 - **Website** (`app/`) hanya membaca file JSON hasil ETL. Browser tidak pernah memanggil API BPS.
-- **Pembaruan otomatis** (`.github/workflows/etl.yml`) menjalankan ETL setiap hari pukul 03.00 WIB. Jika data berubah dan lolos test serta build, workflow membuat commit ke `main`. Commit itu memicu build baru di Vercel.
+- **Pembaruan otomatis** (`.github/workflows/etl.yml`) menjalankan ETL setiap hari pukul 03.00 WIB. Jika data berubah dan lolos test serta build, workflow membuat commit ke `main`.
 - **Peta** (`scripts/build-province-map.ts`) dibuat sekali dari batas provinsi OpenStreetMap dan daratan Natural Earth, lalu disimpan di `public/geo/`.
 
 ## Keputusan teknis
@@ -68,8 +68,8 @@ API BPS ──► ETL (Node, di luar website) ──► data/processed/*.json �
 | Keputusan | Alasan |
 |---|---|
 | ETL terpisah dari website | API key tidak pernah sampai ke browser. Website tetap jalan jika API BPS lambat atau mati. |
-| ETL hanya menulis file jika datanya berubah | Waktu pengambilan berubah di setiap run. Jika hanya waktu yang berubah, file lama dipakai, jadi run tanpa data baru tidak membuat commit dan deploy. |
-| Data baru = commit = build baru | Website membaca JSON saat build. Satu commit data memicu satu deploy, jadi endpoint revalidasi tidak dibutuhkan. |
+| ETL hanya menulis file jika datanya berubah | Waktu pengambilan berubah di setiap run. Jika hanya waktu yang berubah, file lama dipakai, jadi run tanpa data baru tidak membuat commit. |
+| Data dibaca saat build | Website membaca JSON saat build. Data baru tampil setelah build ulang, jadi endpoint revalidasi tidak dibutuhkan. |
 | Data kosong = `null`, tidak pernah `0` | `0` adalah angka. Data kosong tampil "—" dengan keterangan "Data tidak tersedia". |
 | Kalimat jawaban dibuat dari data | Teks selalu sesuai angka terbaru. Kata "cenderung" dan "berhubungan", tidak pernah "menyebabkan". |
 | Tidak ada grafik dua sumbu Y | Dua sumbu mudah menyesatkan. Dua satuan berbeda = dua grafik kecil atau indeks (= 100). |
@@ -103,7 +103,7 @@ Diukur lokal pada 11 Desember 2026, build produksi (`next build` + `next start`)
 | CLS | 0 di semua halaman |
 | Payload `/provinsi/3200` setelah optimasi | 2,0 MB → 0,79 MB (125 KB → 88 KB gzip) |
 
-Skor Lighthouse lokal bergeser sekitar ±3 poin antar run, karena server dan Lighthouse memakai CPU yang sama. Angka ini perlu diukur ulang setelah deploy.
+Skor Lighthouse lokal bergeser sekitar ±3 poin antar run, karena server dan Lighthouse memakai CPU yang sama. Proyek ini tidak punya website demo, jadi semua angka berasal dari pengukuran lokal.
 
 ---
 
@@ -177,11 +177,11 @@ tests/        unit (Vitest) dan e2e (Playwright)
 
 Sudah selesai: ETL, 13 relasi, 4 halaman tema, profil dan perbandingan provinsi, halaman pendukung, serta audit aksesibilitas dan performa.
 
-Belum dibuat:
-- Deploy ke Vercel.
-- Aktivasi workflow ETL terjadwal. File workflow sudah ada. Workflow mulai berjalan setelah repo ada di GitHub dan secret `BPS_API_KEY` diisi.
+Belum dibuat: aktivasi workflow ETL terjadwal. File workflow sudah ada. Workflow mulai berjalan setelah repo ada di GitHub dan secret `BPS_API_KEY` diisi.
 
-Tidak dibuat: endpoint `/api/revalidate`. Setiap commit data sudah memicu build baru. Variabel `REVALIDATE_SECRET` di `.env.example` belum dipakai.
+Tidak dibuat:
+- Website demo. Proyek ini tidak di-deploy. Jalankan proyek secara lokal.
+- Endpoint `/api/revalidate`. Website membaca data saat build, jadi data baru tampil setelah build ulang. Variabel `REVALIDATE_SECRET` di `.env.example` belum dipakai.
 
 ## Sumber data dan lisensi
 

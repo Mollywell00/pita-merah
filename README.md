@@ -4,8 +4,7 @@ Dashboard yang menghubungkan data statistik Indonesia: pendidikan, pekerjaan, up
 
 > **Bukan layanan resmi BPS.** Benang Merah mengolah data publik BPS. Hubungan antar data yang ditampilkan bukan sebab-akibat.
 
-- Kode sumber: `[tautan GitHub]`
-- Website demo: tidak ada. Jalankan proyek di komputer sendiri, lihat [Menjalankan secara lokal](#menjalankan-secara-lokal).
+Proyek ini tidak punya website demo. Jalankan proyek di komputer sendiri, lihat [Menjalankan secara lokal](#menjalankan-secara-lokal).
 
 ---
 
@@ -177,7 +176,7 @@ tests/        unit (Vitest) dan e2e (Playwright)
 
 Sudah selesai: ETL, 13 relasi, 4 halaman tema, profil dan perbandingan provinsi, halaman pendukung, serta audit aksesibilitas dan performa.
 
-Belum dibuat: aktivasi workflow ETL terjadwal. File workflow sudah ada. Workflow mulai berjalan setelah repo ada di GitHub dan secret `BPS_API_KEY` diisi.
+Belum dibuat: aktivasi workflow ETL terjadwal. File workflow sudah ada. Workflow mulai berjalan setelah secret `BPS_API_KEY` diisi.
 
 Tidak dibuat:
 - Website demo. Proyek ini tidak di-deploy. Jalankan proyek secara lokal.
@@ -188,8 +187,12 @@ Tidak dibuat:
 - Data statistik: Badan Pusat Statistik (BPS), melalui API BPS. Setiap angka di website menampilkan nama data dan nomor variabel BPS.
 - Batas provinsi: © kontributor OpenStreetMap, lisensi [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 - Daratan dan negara tetangga: [Natural Earth](https://www.naturalearthdata.com/) (domain publik).
-- Lisensi kode: `[belum ditentukan]`
+- Lisensi kode: belum ditentukan.
 
 ## Pembuat
 
-`[Nama pembuat]` · `[Peran pembuat]` · `[Email kontak]` · `[Tautan portofolio]`
+**Fahnur Qoirul Anwar** · Frontend Developer · Visualisasi Data
+
+- Email: [fahnurqoirul15@gmail.com](mailto:fahnurqoirul15@gmail.com)
+- Portofolio: [portofolio-frontend-six.vercel.app](https://portofolio-frontend-six.vercel.app)
+- Kode sumber: [github.com/Mollywell00/pita-merah](https://github.com/Mollywell00/pita-merah)

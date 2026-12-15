@@ -89,6 +89,22 @@ jobs:
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
 
+      # Vercel Hobby can block the deployment of a commit made by a bot in a private repository.
+      # A Deploy Hook asks Vercel to build the latest commit of the branch set in the hook.
+      # Optional: without the secret VERCEL_DEPLOY_HOOK_URL, Vercel deploys from the Git push only.
+      # The URL is a secret: anyone with it can start a deployment. GitHub masks it in the log.
+      - name: Ask Vercel to deploy the new data
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "Secret VERCEL_DEPLOY_HOOK_URL is not set. Vercel deploys from the Git push only."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 --retry 3 --request POST --output /dev/null "$DEPLOY_HOOK_URL"
+          echo "Vercel deployment requested."
+
       # Red run = GitHub sends an email to the person who last changed the schedule.
       # Each "FAIL ..." and "Failed: ..." line of the ETL log becomes an annotation on the run page
       # and a line in the job summary, so the cause shows without opening the Run ETL log.
